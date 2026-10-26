@@ -35,7 +35,7 @@ internal static class CodexExecutableResolver
         var directMatch = ResolveDirectPath(normalizedConfiguredPath);
         if (!string.IsNullOrWhiteSpace(directMatch))
         {
-            return directMatch;
+            return PreferWindowsCommandShim(directMatch);
         }
 
         if (LooksLikePath(normalizedConfiguredPath))
@@ -46,13 +46,13 @@ internal static class CodexExecutableResolver
         var fromPath = ResolveFromPath(normalizedConfiguredPath, environmentVariables);
         if (!string.IsNullOrWhiteSpace(fromPath))
         {
-            return fromPath;
+            return PreferWindowsCommandShim(fromPath);
         }
 
         var fromCommandResolution = ResolveWithCommandResolution(normalizedConfiguredPath, environmentVariables);
         if (!string.IsNullOrWhiteSpace(fromCommandResolution))
         {
-            return fromCommandResolution;
+            return PreferWindowsCommandShim(fromCommandResolution);
         }
 
         return string.Empty;
@@ -234,6 +234,18 @@ internal static class CodexExecutableResolver
         return Path.IsPathRooted(configuredPath)
             || configuredPath.Contains("\\")
             || configuredPath.Contains("/");
+    }
+
+    private static string PreferWindowsCommandShim(string executablePath)
+    {
+        if (!IsWindows()
+            || !string.Equals(Path.GetFileName(executablePath), "codex.ps1", StringComparison.OrdinalIgnoreCase))
+        {
+            return executablePath;
+        }
+
+        var commandShim = Path.ChangeExtension(executablePath, ".cmd");
+        return File.Exists(commandShim) ? commandShim : executablePath;
     }
 
     private static void ApplyEnvironmentVariables(ProcessStartInfo psi, string? environmentVariables)

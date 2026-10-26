@@ -114,9 +114,9 @@ public sealed class CodexToolWindowViewModel : INotifyPropertyChanged, IDisposab
         CodexDiagnosticLogger.Shared.SetEnabled(
             Settings.EnableDiagnosticLogging,
             writeTransition: false);
-        EnsureSettingsCollectionsInitialized();
         LocalizationService.SetDefaultLanguageOverride(Settings.LanguageOverride);
         _localization = new LocalizationService(Settings.LanguageOverride);
+        EnsureSettingsCollectionsInitialized();
         if (!string.IsNullOrWhiteSpace(_settingsStore.LastLoadError))
         {
             AppendOutput("[settings] " + _settingsStore.LastLoadError + Environment.NewLine);

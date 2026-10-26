@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.10 - 2026-10-26
+
+### Corrige o histórico de prompts durante a inicialização
+- Inicializa a localização antes de truncar prompts salvos longos, evitando uma
+  referência nula ao abrir a janela do Codex.
+
+## 1.3.9 - 2026-10-26
+
+### Corrige a inicialização da janela no Visual Studio 2026
+- Trata falhas temporárias dos serviços COM de solução, projeto e documento do
+  Visual Studio como ausência opcional de contexto, em vez de interromper a
+  inicialização da janela do Codex.
+- Mantém a descoberta do diretório de trabalho ao tentar as fontes de contexto
+  restantes e adiciona testes para os caminhos com falha.
+
 ## 1.3.4 - 2026-07-22
 
 ### Corrige a alternativa visual e torna os diagnósticos úteis

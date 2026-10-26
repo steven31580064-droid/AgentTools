@@ -124,6 +124,8 @@ public sealed class ExtensionSettingsStoreTests
         Assert.NotNull(settings);
         Assert.False(string.IsNullOrWhiteSpace(store.LastLoadError));
         Assert.Single(Directory.EnumerateFiles(temp.Path, "settings.corrupt.*.json"));
+        Assert.Equal("codex.cmd", settings.CodexExecutablePath);
+        Assert.NotNull(Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(file)));
     }
 
     [Fact]

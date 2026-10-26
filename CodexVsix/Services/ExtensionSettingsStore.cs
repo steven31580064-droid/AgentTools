@@ -70,7 +70,11 @@ public sealed class ExtensionSettingsStore
             LastLoadError = ex.Message;
             if (IsCorruptSettingsException(ex))
             {
-                PreserveCorruptSettingsFile();
+                var recoveredCopy = PreserveCorruptSettingsFile();
+                if (TryResetCorruptSettingsFile())
+                {
+                    LastLoadError = "The unreadable Codex extension settings were reset. A copy was saved to " + recoveredCopy;
+                }
             }
 
             return Normalize(new CodexExtensionSettings());
@@ -280,13 +284,13 @@ public sealed class ExtensionSettingsStore
         return exception is JsonException || exception is InvalidDataException;
     }
 
-    private void PreserveCorruptSettingsFile()
+    private string PreserveCorruptSettingsFile()
     {
         try
         {
             if (!File.Exists(_settingsFile))
             {
-                return;
+                return _settingsFile;
             }
 
             Directory.CreateDirectory(_settingsDirectory);
@@ -294,9 +298,24 @@ public sealed class ExtensionSettingsStore
                 _settingsDirectory,
                 "settings.corrupt." + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".json");
             File.Copy(_settingsFile, destination, overwrite: false);
+            return destination;
         }
         catch
         {
+            return _settingsFile;
+        }
+    }
+
+    private bool TryResetCorruptSettingsFile()
+    {
+        try
+        {
+            WriteAtomically(SerializeForStorage(new CodexExtensionSettings()));
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 

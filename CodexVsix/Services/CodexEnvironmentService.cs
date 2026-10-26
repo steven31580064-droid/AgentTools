@@ -23,8 +23,10 @@ public sealed class CodexEnvironmentService
         {
             Stage = CodexSetupStage.Checking,
             ConfiguredExecutablePath = configuredExecutablePath,
-            AuthFilePath = GetAuthFilePath(settings.EnvironmentVariables)
+            AuthFilePath = GetAuthFilePath(settings.EnvironmentVariables),
+            CodexHomePath = CodexEnvironmentPathHelper.GetCodexHomeDirectory(settings.EnvironmentVariables)
         };
+        status.ConfigFilePath = Path.Combine(status.CodexHomePath, "config.toml");
 
         try
         {
@@ -305,6 +307,11 @@ public sealed class CodexEnvironmentService
             }).ConfigureAwait(false);
 
             var accountResponse = await ReadJsonRpcResponseAsync(process.StandardOutput, 2, cancellationToken).ConfigureAwait(false);
+            if (accountResponse is null || accountResponse["error"] is not null)
+            {
+                return AppServerAuthInspection.Empty;
+            }
+
             var result = accountResponse?["result"] as JObject;
             if (result is null)
             {
@@ -561,10 +568,21 @@ public sealed class CodexEnvironmentService
     private static ParsedCodexConfig ParseEffectiveConfig(CodexExtensionSettings settings)
     {
         var parsedConfig = new ParsedCodexConfig();
-        var configPath = Path.Combine(CodexEnvironmentPathHelper.GetCodexHomeDirectory(settings.EnvironmentVariables), "config.toml");
+        var codexHome = CodexEnvironmentPathHelper.GetCodexHomeDirectory(settings.EnvironmentVariables);
+        var configPath = Path.Combine(codexHome, "config.toml");
         if (File.Exists(configPath))
         {
             ParseTomlInto(parsedConfig, File.ReadAllLines(configPath));
+        }
+
+        var selectedProfile = ResolveSelectedProfile(settings, parsedConfig.DefaultProfile);
+        if (IsValidProfileName(selectedProfile))
+        {
+            var profileConfigPath = Path.Combine(codexHome, selectedProfile + ".config.toml");
+            if (File.Exists(profileConfigPath))
+            {
+                ParseTomlInto(parsedConfig, File.ReadAllLines(profileConfigPath));
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(settings.RawTomlOverrides))
@@ -885,6 +903,16 @@ public sealed class CodexEnvironmentService
             GetProfileArgument(settings.AdditionalArguments),
             settings.Profile,
             defaultProfile);
+    }
+
+    private static bool IsValidProfileName(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        return value.All(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_');
     }
 
     private static string GetProfileArgument(string? commandLine)

@@ -34,10 +34,45 @@ public sealed class SolutionContextService
     public string? TryGetBestWorkspaceDirectory()
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        return TryGetSolutionDirectory()
-            ?? TryGetActiveProjectDirectory()
-            ?? TryGetFirstProjectDirectory()
-            ?? TryGetActiveDocumentDirectory();
+        return ResolveBestWorkspaceDirectory(
+            TryGetSolutionDirectory,
+            TryGetActiveProjectDirectory,
+            TryGetFirstProjectDirectory,
+            TryGetActiveDocumentDirectory);
+    }
+
+    internal static string? ResolveBestWorkspaceDirectory(
+        params Func<string?>[] candidates)
+    {
+        if (candidates is null)
+        {
+            throw new ArgumentNullException(nameof(candidates));
+        }
+
+        foreach (var candidate in candidates)
+        {
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            try
+            {
+                var directory = candidate();
+                if (!string.IsNullOrWhiteSpace(directory))
+                {
+                    return directory;
+                }
+            }
+            catch
+            {
+                // Visual Studio COM services can be unavailable while a tool window
+                // is being created. Workspace context is optional, so try the next
+                // source instead of failing tool-window initialization.
+            }
+        }
+
+        return null;
     }
 
     public string? TryGetSolutionDirectory()

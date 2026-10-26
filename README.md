@@ -7,7 +7,7 @@ Run Codex inside Visual Studio without leaving the IDE.
 WebView to Visual Studio, and connects conversations to the active solution,
 editor, theme, and user settings.
 
-Current release: [v1.3.4](https://github.com/rodrigojager/codex-visual-studio-extension/releases/tag/v1.3.4)
+Current source version: 1.3.10. The latest published release is [v1.3.4](https://github.com/rodrigojager/codex-visual-studio-extension/releases/tag/v1.3.4).
 
 > [!WARNING]
 > This project is not actively maintained. The 1.3.x updates were exceptional
@@ -31,6 +31,16 @@ Current release: [v1.3.4](https://github.com/rodrigojager/codex-visual-studio-ex
   again without restarting Visual Studio.
 - Provider and app-server errors are displayed more clearly, while optional
   diagnostic logs contain more useful request, response, and recovery details.
+
+## What's New in 1.3.10
+
+- Long saved prompts no longer prevent the Codex window from opening: localization
+  is ready before startup trims prompt history.
+
+## What's New in 1.3.9
+
+- Tool-window startup now tolerates unavailable Visual Studio solution and project
+  automation services, preserving the Codex window while IDE context is unavailable.
 
 ## What It Provides
 

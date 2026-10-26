@@ -30,6 +30,23 @@ public sealed class CodexAppServerCommandLineTests
     }
 
     [Fact]
+    public void ExecutableResolverPrefersNpmCommandShimOverPowerShellShim()
+    {
+        if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+        {
+            return;
+        }
+
+        using var directory = new TemporaryDirectory();
+        var powerShellShim = Path.Combine(directory.Path, "codex.ps1");
+        var commandShim = Path.Combine(directory.Path, "codex.cmd");
+        File.WriteAllText(powerShellShim, string.Empty);
+        File.WriteAllText(commandShim, string.Empty);
+
+        Assert.Equal(commandShim, CodexExecutableResolver.ResolveExecutableLocation(powerShellShim, null));
+    }
+
+    [Fact]
     public void ComparablePathPreservesWindowsDriveRoot()
     {
         var root = Path.GetPathRoot(Path.GetFullPath(@"C:\"));

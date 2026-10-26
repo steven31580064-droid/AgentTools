@@ -37,6 +37,31 @@ public sealed class SolutionContextServiceTests
     }
 
     [Fact]
+    public void WorkspaceDiscoveryContinuesWhenVisualStudioContextSourcesFail()
+    {
+        var activeProjectDirectory = Path.Combine(Path.GetTempPath(), "active-project");
+        var resolved = SolutionContextService.ResolveBestWorkspaceDirectory(
+            () => throw new InvalidOperationException("DTE solution service is unavailable"),
+            () => null,
+            () => activeProjectDirectory,
+            () => "unused");
+
+        Assert.Equal(activeProjectDirectory, resolved);
+    }
+
+    [Fact]
+    public void WorkspaceDiscoveryReturnsNullWhenAllVisualStudioContextSourcesFail()
+    {
+        var resolved = SolutionContextService.ResolveBestWorkspaceDirectory(
+            () => throw new InvalidOperationException("solution unavailable"),
+            () => throw new InvalidOperationException("project unavailable"),
+            () => null,
+            () => string.Empty);
+
+        Assert.Null(resolved);
+    }
+
+    [Fact]
     public async Task FileIndexPrunesGeneratedDirectoriesAndSupportsSpaces()
     {
         using var temp = new TemporaryDirectory();

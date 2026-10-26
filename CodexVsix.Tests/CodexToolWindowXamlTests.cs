@@ -100,6 +100,26 @@ public sealed class CodexToolWindowXamlTests
     }
 
     [Fact]
+    public void PromptHistoryNormalizationHasLocalizationAvailableDuringStartup()
+    {
+        var viewModelSource = File.ReadAllText(FindRepositoryFile(
+            "CodexVsix", "ViewModels", "CodexToolWindowViewModel.cs"));
+        var constructor = viewModelSource.Split(
+            new[] { "public CodexToolWindowViewModel()", "public event PropertyChangedEventHandler?" },
+            StringSplitOptions.None)[1];
+
+        var localizationInitialized = constructor.IndexOf(
+            "_localization = new LocalizationService(Settings.LanguageOverride);",
+            StringComparison.Ordinal);
+        var historyNormalized = constructor.IndexOf(
+            "EnsureSettingsCollectionsInitialized();",
+            StringComparison.Ordinal);
+
+        Assert.True(localizationInitialized >= 0 && localizationInitialized < historyNormalized);
+        Assert.Contains("_localization.PromptHistoryTruncationNotice", viewModelSource);
+    }
+
+    [Fact]
     public void ReleaseWebViewDisablesDeveloperTools()
     {
         var hostSource = File.ReadAllText(FindRepositoryFile(

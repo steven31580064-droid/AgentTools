@@ -12,6 +12,10 @@ public sealed class CodexEnvironmentStatus
 
     public string AuthFilePath { get; set; } = string.Empty;
 
+    public string CodexHomePath { get; set; } = string.Empty;
+
+    public string ConfigFilePath { get; set; } = string.Empty;
+
     public bool HasAuthFile { get; set; }
 
     public bool HasApiKey { get; set; }
