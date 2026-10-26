@@ -1,0 +1,58 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+TestResults/
+
+# VSIX and binary artifacts
+*.vsix
+*.dll
+*.exe
+*.pdb
+*.cache
+
+# NuGet and SDK caches
+packages/
+.nuget/
+.dotnet/
+.dotnet-cli/
+
+# Local Codex/generated files
+.codex-app-server-schema/
+build-markdown.log
+temp/package/
+temp/*.tgz
+
+# Local credentials and signing material
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+auth.json
+**/auth.json
+credentials.json
+**/credentials.json
+secrets.json
+**/secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.jks
+*.keystore
+
+# OS files
+Thumbs.db
+.DS_Store
