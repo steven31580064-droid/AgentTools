@@ -11,6 +11,14 @@
 
     function strings() {
         const language = (document.documentElement.lang || navigator.language || 'en').toLowerCase();
+        if (language.startsWith('zh')) {
+            return {
+                group: '诊断',
+                label: '启用诊断日志',
+                description: '将渲染器和 WebView 诊断信息写入本地轮转日志。默认关闭。',
+                composerHeadings: ['输入框', '编辑器', 'Composer']
+            };
+        }
         if (language.startsWith('pt')) {
             return {
                 group: 'Diagnóstico',
@@ -227,6 +235,9 @@
         if (message.type === 'navigate-to-route' && typeof message.path === 'string') {
             currentRoute = message.path;
             updateObserverForRoute();
+        } else if (message.type === 'locale-updated') {
+            removeSetting();
+            scheduleMount();
         } else if (message.type === 'diagnostic-settings-state' || message.type === 'diagnostic-logging-changed') {
             enabled = message.enabled === true;
             updateSwitch();

@@ -3625,7 +3625,7 @@
                         <Grid>
                             <TextBox x:Name="PromptTextBox"
                                      Style="{StaticResource ComposerTextBoxStyle}"
-                                     MinHeight="66"
+                                     MinHeight="132"
                                      AcceptsReturn="True"
                                      PreviewKeyDown="OnPromptTextBoxPreviewKeyDown"
                                      TextWrapping="Wrap"

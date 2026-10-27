@@ -698,6 +698,13 @@ internal sealed class CodexOfficialWebViewHost : Grid, IDisposable
         PostMessage(CodexOfficialWebViewBridge.CreateQueryInvalidationNotification(queryKey));
     }
 
+    internal void PostLocaleUpdate(string locale)
+    {
+        PostMessage(new JObject { ["type"] = "locale-updated", ["locale"] = locale });
+        PostQueryCacheInvalidation(new JArray("vscode", "locale-info"));
+        PostQueryCacheInvalidation(new JArray("vscode", "get-settings"));
+    }
+
     public void FocusComposer()
     {
         NavigateTo("/", focusComposer: true);
@@ -1111,6 +1118,25 @@ internal static class CodexOfficialWebViewHostRegistry
         foreach (var target in targets)
         {
             target.PostQueryCacheInvalidation(queryKey);
+        }
+    }
+
+    public static void BroadcastLocale(string locale)
+    {
+        List<CodexOfficialWebViewHost> targets;
+        lock (SyncRoot)
+        {
+            RemoveDeadHosts();
+            targets = Hosts
+                .Select(reference => reference.TryGetTarget(out var host) ? host : null)
+                .Where(host => host is not null)
+                .Cast<CodexOfficialWebViewHost>()
+                .ToList();
+        }
+
+        foreach (var target in targets)
+        {
+            target.PostLocaleUpdate(locale);
         }
     }
 

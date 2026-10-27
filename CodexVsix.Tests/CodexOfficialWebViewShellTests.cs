@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using CodexVsix.Services;
 using Xunit;
 
@@ -16,6 +17,7 @@ public sealed class CodexOfficialWebViewShellTests
         Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-acquire-vscode-api-shim.js")));
         Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-visual-studio-history-guard.js")));
         Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-visual-studio-diagnostics.js")));
+        Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-visual-studio-output-tokens.js")));
         var theme = CodexVisualStudioTheme.Create(
             "test-dark",
             "dark",
@@ -54,6 +56,23 @@ public sealed class CodexOfficialWebViewShellTests
         Assert.Contains("console-error:", html);
         Assert.Contains("diagnostic-settings-request", html);
         Assert.Contains("codex-vs-diagnostics-setting", html);
+        Assert.Contains("codex-vs-output-tokens", html);
+        Assert.Contains("output.closest('[data-turn-key]')", html);
+        Assert.Contains("forkControl.after(summary)", html);
+        Assert.DoesNotContain("output.appendChild(summary)", html);
+        Assert.Contains("totals.input.toLocaleString()", html);
+        Assert.Contains("totals.output.toLocaleString()", html);
+        Assert.Contains("document.querySelectorAll('[data-turn-key]')", html);
+        Assert.Contains("visibleTokens.toLocaleString()", html);
+        Assert.Contains("formatElapsed(totals.duration)", html);
+        Assert.Contains("overflow-x: hidden", html);
+        Assert.Contains("codex-vs-docked-viewport-style", html);
+        Assert.Contains(".app-shell-main-content-viewport", html);
+        Assert.Contains("overflow-x: clip !important", html);
+        Assert.Contains("codex-vs-composer-height-style", html);
+        Assert.Contains("[data-codex-composer][style*=\"min-height: 2.75rem\"]", html);
+        Assert.Contains("min-height: 5.5rem !important", html);
+        Assert.Contains("white-space: pre-wrap", html);
         Assert.Contains("normalized === '/settings/general-settings'", html);
         Assert.Contains("!diagnosticLoggingEnabled", html);
         Assert.DoesNotContain("PROD_BASE_TAG_HERE", html);
@@ -71,6 +90,32 @@ public sealed class CodexOfficialWebViewShellTests
             CodexVisualStudioTheme.Create("test", "dark", new Dictionary<string, string>()));
 
         Assert.Contains("name=\"codex-diagnostic-logging-enabled\" content=\"false\"", html);
+    }
+
+    [Fact]
+    public void ChineseLocaleIsPassedToOfficialWebViewAndHostControls()
+    {
+        var html = CodexOfficialWebViewShell.Build(
+            ResolveResourceRoot(),
+            "chinese-webview",
+            "zh-CN",
+            CodexVisualStudioTheme.Create("test", "dark", new Dictionary<string, string>()));
+
+        Assert.Contains("<html lang=\"zh-CN\"", html);
+        Assert.Contains("historyTitle: '任务历史'", html);
+        Assert.Contains("compact: '压缩上下文'", html);
+        Assert.Contains("label: '启用诊断日志'", html);
+        Assert.Contains("document.documentElement.lang = data.locale", html);
+        Assert.Contains("data.type === 'locale-updated'", html);
+        Assert.Contains("['Ask Codex anything. @ to use plugins or mention files', '可向 Codex 询问任何事。输入 @ 使用插件或提及文件']", html);
+        Assert.Contains("['Log out', '退出登录']", html);
+
+        var localeAsset = Directory.GetFiles(
+            Path.Combine(ResolveResourceRoot(), "webview", "assets"),
+            "zh-CN-*.js").Single();
+        var translations = File.ReadAllText(localeAsset);
+        Assert.Contains("\"composer.permissionsDropdown.fullAccess.shortLabel\":`完全访问`", translations);
+        Assert.Contains("\"composer.mode.local\":`本地模式`", translations);
     }
 
     [Fact]

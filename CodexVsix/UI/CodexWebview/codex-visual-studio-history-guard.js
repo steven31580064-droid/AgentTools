@@ -12,6 +12,18 @@
 
     function getHistoryStrings() {
         const language = (document.documentElement.lang || navigator.language || 'en').toLowerCase();
+        if (language.startsWith('zh')) {
+            return {
+                summary: '显示最近 {turns} 个回合（{size}）。为保持 Visual Studio 响应速度，较早的历史记录暂未加载。',
+                load: '加载更早的 {count} 个回合',
+                loading: '正在加载...',
+                compact: '压缩上下文',
+                compacting: '正在压缩...',
+                compacted: '上下文已压缩。',
+                compactFailed: '无法压缩上下文。',
+                autoCompact: '使用量达到 85% 时自动压缩'
+            };
+        }
         if (language.startsWith('pt')) {
             return {
                 summary: 'Exibindo {turns} turnos recentes ({size}). O hist\u00f3rico anterior foi pausado para manter o Visual Studio responsivo.',
@@ -248,6 +260,9 @@
         }
         if (data.type === 'history-compaction-state') {
             historyCompactionState = data;
+            updateHistoryWindow();
+        }
+        if (data.type === 'locale-updated') {
             updateHistoryWindow();
         }
     });

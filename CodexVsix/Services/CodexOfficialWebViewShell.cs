@@ -63,6 +63,25 @@ internal static class CodexOfficialWebViewShell
 })();
 </script>";
 
+    private const string DockedViewportStyle = @"
+<style id=""codex-vs-docked-viewport-style"">
+.app-shell-main-content-viewport,
+.app-shell-main-content-frame {
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell-main-content-viewport {
+  overflow-x: clip !important;
+}
+</style>";
+
+    private const string ComposerHeightStyle = @"
+<style id=""codex-vs-composer-height-style"">
+[data-codex-composer][style*=""min-height: 2.75rem""] {
+  min-height: 5.5rem !important;
+}
+</style>";
+
     public static string Build(
         string resourceRoot,
         string webviewId,
@@ -75,10 +94,14 @@ internal static class CodexOfficialWebViewShell
         var shimPath = Path.Combine(resourceRoot, "codex-acquire-vscode-api-shim.js");
         var historyGuardPath = Path.Combine(resourceRoot, "codex-visual-studio-history-guard.js");
         var diagnosticsPath = Path.Combine(resourceRoot, "codex-visual-studio-diagnostics.js");
+        var localizationPath = Path.Combine(resourceRoot, "codex-visual-studio-localization.js");
+        var outputTokensPath = Path.Combine(resourceRoot, "codex-visual-studio-output-tokens.js");
         if (!File.Exists(indexPath)
             || !File.Exists(shimPath)
             || !File.Exists(historyGuardPath)
-            || !File.Exists(diagnosticsPath))
+            || !File.Exists(diagnosticsPath)
+            || !File.Exists(localizationPath)
+            || !File.Exists(outputTokensPath))
         {
             var missingPath = !File.Exists(indexPath)
                 ? indexPath
@@ -86,7 +109,11 @@ internal static class CodexOfficialWebViewShell
                     ? shimPath
                     : !File.Exists(historyGuardPath)
                         ? historyGuardPath
-                        : diagnosticsPath;
+                    : !File.Exists(diagnosticsPath)
+                        ? diagnosticsPath
+                        : !File.Exists(localizationPath)
+                            ? localizationPath
+                            : outputTokensPath;
             throw new FileNotFoundException("The bundled Codex webview is incomplete.", missingPath);
         }
 
@@ -126,12 +153,18 @@ internal static class CodexOfficialWebViewShell
         var shim = AdaptShimForWebView2(File.ReadAllText(shimPath));
         var historyGuard = File.ReadAllText(historyGuardPath);
         var diagnostics = File.ReadAllText(diagnosticsPath);
+        var localization = File.ReadAllText(localizationPath);
+        var outputTokens = File.ReadAllText(outputTokensPath);
         var injection = "<style>" + theme.ToCss() + "</style>\n"
+            + DockedViewportStyle + "\n"
+            + ComposerHeightStyle + "\n"
             + ThemeAdapter + "\n"
             + WebView2TransportAdapter + "\n"
             + "<script>" + shim + "</script>\n"
             + "<script>" + historyGuard + "</script>\n"
-            + "<script>" + diagnostics + "</script>\n";
+            + "<script>" + diagnostics + "</script>\n"
+            + "<script>" + localization + "</script>\n"
+            + "<script>" + outputTokens + "</script>\n";
         html = Regex.Replace(
             html,
             "(<script\\b(?=[^>]*\\btype=([\"'])module\\2)[^>]*>)",

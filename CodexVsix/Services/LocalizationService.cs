@@ -6,7 +6,7 @@ using CodexVsix.Models;
 
 namespace CodexVsix.Services;
 
-public sealed class LocalizationService
+public sealed partial class LocalizationService
 {
     private static string _defaultLanguageOverride = string.Empty;
 
@@ -2157,6 +2157,7 @@ public sealed class LocalizationService
         return new[]
         {
             new SelectionOption(LanguageAutoOption, string.Empty),
+            new SelectionOption("简体中文", "zh-CN"),
             new SelectionOption("Português (Brasil)", "pt-BR"),
             new SelectionOption("English", "en"),
             new SelectionOption("Español", "es"),
@@ -2227,6 +2228,8 @@ public sealed class LocalizationService
     {
         switch (culture.TwoLetterISOLanguageName)
         {
+            case "zh":
+                return new CultureInfo("zh-CN");
             case "pt":
                 return new CultureInfo("pt-BR");
             case "es":
@@ -2244,6 +2247,8 @@ public sealed class LocalizationService
     {
         switch (culture.TwoLetterISOLanguageName)
         {
+            case "zh":
+                return ChineseStrings;
             case "pt":
                 return PortugueseStrings;
             case "es":

@@ -92,6 +92,21 @@
             historyLocalPlural: 'local conversations',
             historyLimited: 'Showing the 50 most recent conversations.'
         };
+        if (language.startsWith('zh')) {
+            return Object.assign(strings, {
+                historyTitle: '任务历史',
+                historySearch: '搜索对话',
+                historyLoading: '正在加载历史记录...',
+                historyEmpty: '未找到对话。',
+                historyError: '无法加载本地任务历史。',
+                historyRetry: '重试',
+                historyClose: '关闭',
+                historyUntitled: '新对话',
+                historyLocalSingular: '个本地对话',
+                historyLocalPlural: '个本地对话',
+                historyLimited: '显示最近的 50 个对话。'
+            });
+        }
         if (language.startsWith('pt')) {
             return Object.assign(strings, {
                 historyTitle: 'Hist\u00f3rico de tarefas',
@@ -536,6 +551,8 @@
         const label = normalizeHistorySearchValue(button.getAttribute('aria-label'));
         const knownLabel = label.includes('recent tasks') ||
             label.includes('task history') ||
+            label.includes('最近任务') ||
+            label.includes('任务历史') ||
             label.includes('tarefas recentes') ||
             label.includes('historico de tarefas') ||
             label.includes('tareas recientes') ||
@@ -723,6 +740,15 @@
         }
         if (data.type === 'diagnostic-logging-changed') {
             diagnosticLoggingEnabled = data.enabled === true;
+        }
+        if (data.type === 'locale-updated' && typeof data.locale === 'string') {
+            document.documentElement.lang = data.locale;
+            if (recentHistoryRoot) {
+                const trigger = recentHistoryTrigger;
+                closeRecentHistory(false);
+                recentHistoryTrigger = trigger;
+                openRecentHistory();
+            }
         }
         if (data.type === 'shared-object-updated' && typeof data.key === 'string') {
             sharedObjects.set(data.key, data.value);

@@ -6,6 +6,20 @@ namespace CodexVsix.Tests;
 public sealed class CodexOfficialWebViewRecoveryPlanTests
 {
     [Fact]
+    public void DefaultHostUsesCompositionAcrossDockingChanges()
+    {
+        Assert.Equal(
+            CodexOfficialWebViewHostingMode.Composition,
+            CodexOfficialWebViewControlFactory.ResolveDefaultHostingMode());
+
+        var tracker = new CodexWebViewHostAttachmentTracker();
+        tracker.Observe(new System.IntPtr(10), System.IntPtr.Zero, CodexOfficialWebViewHostingMode.Composition);
+        var pinned = tracker.Observe(new System.IntPtr(11), System.IntPtr.Zero, CodexOfficialWebViewHostingMode.Composition);
+
+        Assert.Equal(CodexWebViewHostAttachmentAction.Reuse, pinned.Action);
+    }
+
+    [Fact]
     public void WindowedHostFallsBackThroughCompositionAndRecoveryProfile()
     {
         var plan = new CodexOfficialWebViewRecoveryPlan(

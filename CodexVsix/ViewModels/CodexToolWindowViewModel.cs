@@ -2351,6 +2351,7 @@ public sealed class CodexToolWindowViewModel : INotifyPropertyChanged, IDisposab
     {
         LocalizationService.SetDefaultLanguageOverride(languageOverride);
         _localization = new LocalizationService(languageOverride);
+        CodexOfficialWebViewHostRegistry.BroadcastLocale(_localization.LanguageTag);
         CodexToolWindowManager.RefreshSettingsToolWindowCaption(_localization);
         OnPropertyChanged(nameof(Localization));
         OnPropertyChanged(nameof(ReasoningOptions));

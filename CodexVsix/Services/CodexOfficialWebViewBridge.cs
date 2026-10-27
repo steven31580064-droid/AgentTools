@@ -55,6 +55,7 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
     private readonly Action<JToken>? _broadcastQueryInvalidation;
     private readonly bool _isSettingsSurface;
     private readonly Action<string>? _routeChanged;
+    private EnvDTE.Window? _diffWindow;
     private bool _disposed;
 
     public CodexOfficialWebViewBridge(
@@ -269,10 +270,11 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
                 return;
 
             case "show-diff":
+                await ShowDiffAsync(message["unifiedDiff"]?.Value<string>(), updateOnly: false).ConfigureAwait(false);
+                return;
+
             case "update-diff-if-open":
-                await OpenTextArtifactAsync(
-                    message["unifiedDiff"]?.Value<string>(),
-                    ".diff").ConfigureAwait(false);
+                await ShowDiffAsync(message["unifiedDiff"]?.Value<string>(), updateOnly: true).ConfigureAwait(false);
                 return;
 
             case "show-plan-summary":
@@ -1334,10 +1336,13 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
 
     private JObject ReadBinaryFile(JObject values)
     {
-        return new JObject
-        {
-            ["data"] = Convert.ToBase64String(File.ReadAllBytes(ResolveFilePath(values)))
-        };
+        return BuildBinaryFileResponse(File.ReadAllBytes(ResolveFilePath(values)));
+    }
+
+    internal static JObject BuildBinaryFileResponse(byte[] contents)
+    {
+        var base64 = Convert.ToBase64String(contents);
+        return new JObject { ["contentsBase64"] = base64, ["data"] = base64 };
     }
 
     private JObject ReadFileMetadata(JObject values)
@@ -1665,7 +1670,9 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
         if (string.Equals(uri.Host, "ab.chatgpt.com", StringComparison.OrdinalIgnoreCase)
             && path.StartsWith("/v1/", StringComparison.Ordinal))
         {
-            return BuildNoStatsigUpdatesResponse();
+            return string.Equals(path, "/v1/initialize", StringComparison.Ordinal)
+                ? BuildLocalStatsigEvaluations()
+                : BuildNoStatsigUpdatesResponse();
         }
 
         if (!string.Equals(uri.Host, "chatgpt.com", StringComparison.OrdinalIgnoreCase))
@@ -1696,8 +1703,9 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
             case "/wham/environments":
                 return new JArray();
             case "/wham/onboarding/context":
-            case "/wham/statsig/bootstrap":
                 return new JObject();
+            case "/wham/statsig/bootstrap":
+                return BuildLocalStatsigBootstrapResponse();
             default:
                 return whamPath.EndsWith("/mark_read", StringComparison.Ordinal)
                     ? new JObject { ["ok"] = true }
@@ -1733,6 +1741,35 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
         };
     }
 
+    private static JObject BuildLocalStatsigBootstrapResponse()
+    {
+        return new JObject
+        {
+            ["statsigPayload"] = BuildLocalStatsigEvaluations().ToString(Formatting.None)
+        };
+    }
+
+    private static JObject BuildLocalStatsigEvaluations()
+    {
+        // The frozen webview reads localization from Statsig layer 72216192.
+        return new JObject
+        {
+            ["has_updates"] = true,
+            ["time"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            ["user"] = new JObject(),
+            ["feature_gates"] = new JObject(),
+            ["dynamic_configs"] = new JObject(),
+            ["layer_configs"] = new JObject
+            {
+                ["72216192"] = new JObject
+                {
+                    ["value"] = new JObject { ["enable_i18n"] = true, ["locale_source"] = "IDE" },
+                    ["rule_id"] = "visual-studio-localization"
+                }
+            }
+        };
+    }
+
     private async Task OpenConfigAsync(string? path)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
@@ -1753,6 +1790,61 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
         File.WriteAllText(path, content);
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         _solutionContextService.OpenFileInVisualStudio(path);
+    }
+
+    private async Task ShowDiffAsync(string? content, bool updateOnly)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return;
+        }
+
+        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+        EnvDTE.Document? document = null;
+        try
+        {
+            document = _diffWindow?.Document;
+            if (document?.Object("TextDocument") is not EnvDTE.TextDocument)
+            {
+                document = null;
+            }
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            document = null;
+        }
+
+        if (document is null)
+        {
+            _diffWindow = null;
+            if (updateOnly)
+            {
+                return;
+            }
+
+            var dte = Package.GetGlobalService(typeof(EnvDTE.DTE)) as EnvDTE.DTE;
+            if (dte?.ItemOperations is null)
+            {
+                throw new InvalidOperationException("Visual Studio's text editor is unavailable.");
+            }
+
+            _diffWindow = dte.ItemOperations.NewFile(@"General\Text File", "Codex changes", EnvDTE.Constants.vsViewKindTextView);
+            document = _diffWindow?.Document;
+        }
+
+        if (document?.Object("TextDocument") is not EnvDTE.TextDocument textDocument)
+        {
+            throw new InvalidOperationException("Visual Studio did not create a text document for the diff preview.");
+        }
+
+        var start = textDocument.StartPoint.CreateEditPoint();
+        start.Delete(textDocument.EndPoint);
+        start.Insert(content);
+        document.Saved = true;
+        if (!updateOnly)
+        {
+            _diffWindow?.Activate();
+        }
     }
 
     private void OnAppServerNotificationReceived(string method, JToken? parameters)

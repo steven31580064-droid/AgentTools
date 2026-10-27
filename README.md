@@ -84,7 +84,7 @@ Current source version: 1.3.10. The latest published release is [v1.3.4](https:/
   behavior, review delivery, managed MCP servers, and startup behavior.
 - Optional local diagnostic logging for investigating display or docking
   problems, disabled by default.
-- UI localization for English, Brazilian Portuguese, Spanish, French, and German.
+- UI localization for English, Simplified Chinese, Brazilian Portuguese, Spanish, French, and German.
 - Visual Studio theme integration for light and dark environments.
 
 ### Long-conversation behavior

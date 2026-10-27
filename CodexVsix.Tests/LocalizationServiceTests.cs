@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using CodexVsix.Services;
 using Xunit;
 
@@ -55,5 +57,25 @@ public sealed class LocalizationServiceTests
         Assert.Equal("Extra high", options.Single(option => option.Value == "xhigh").Label);
         Assert.Equal("Maximum", options.Single(option => option.Value == "max").Label);
         Assert.Equal("Ultra", options.Single(option => option.Value == "ultra").Label);
+    }
+
+    [Fact]
+    public void SimplifiedChineseCanBeSelectedAndCoversEveryExtensionString()
+    {
+        var chinese = new LocalizationService("zh-CN");
+        var english = new LocalizationService("en-US");
+
+        Assert.Equal("zh-CN", chinese.LanguageTag);
+        Assert.Contains(chinese.CreateLanguageOptions(), option => option.Value == "zh-CN");
+        Assert.Equal("完全访问", chinese.CreateSandboxModeOptions().Single(option => option.Value == "danger-full-access").Label);
+        Assert.Equal("Full access", english.CreateSandboxModeOptions().Single(option => option.Value == "danger-full-access").Label);
+        Assert.Equal("新建话题", chinese.NewTopicButton);
+
+        var flags = BindingFlags.NonPublic | BindingFlags.Static;
+        var englishStrings = (IReadOnlyDictionary<string, string>)typeof(LocalizationService)
+            .GetField("EnglishStrings", flags)!.GetValue(null)!;
+        var chineseStrings = (IReadOnlyDictionary<string, string>)typeof(LocalizationService)
+            .GetField("ChineseStrings", flags)!.GetValue(null)!;
+        Assert.Equal(englishStrings.Keys.OrderBy(key => key), chineseStrings.Keys.OrderBy(key => key));
     }
 }

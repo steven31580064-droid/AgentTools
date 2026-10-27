@@ -66,17 +66,7 @@ internal static class CodexOfficialWebViewControlFactory
 
     public static CodexOfficialWebViewHostingMode ResolveDefaultHostingMode()
     {
-#if DEBUG
-        // Developer-only comparison hook. Release builds always use the faster windowed host.
-        if (string.Equals(
-            Environment.GetEnvironmentVariable("CODEX_VSIX_WEBVIEW_COMPOSITION_BENCHMARK"),
-            "1",
-            StringComparison.Ordinal))
-        {
-            return CodexOfficialWebViewHostingMode.Composition;
-        }
-#endif
-        return CodexOfficialWebViewHostingMode.Windowed;
+        return CodexOfficialWebViewHostingMode.Composition;
     }
 
     public static string Format(CodexOfficialWebViewHostingMode hostingMode)

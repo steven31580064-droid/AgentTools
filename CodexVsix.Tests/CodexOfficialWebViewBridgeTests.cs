@@ -10,6 +10,15 @@ namespace CodexVsix.Tests;
 public sealed class CodexOfficialWebViewBridgeTests
 {
     [Fact]
+    public void BinaryFileResponseMatchesOfficialComposerAttachmentContract()
+    {
+        var response = CodexOfficialWebViewBridge.BuildBinaryFileResponse(new byte[] { 0, 1, 255 });
+
+        Assert.Equal("AAH/", response["contentsBase64"]?.Value<string>());
+        Assert.Equal(response["contentsBase64"]?.Value<string>(), response["data"]?.Value<string>());
+    }
+
+    [Fact]
     public void UsesCyberVinciNeutralFallbacksForChatGptWebEndpoints()
     {
         var tasks = Assert.IsType<JObject>(CodexOfficialWebViewBridge.TryBuildSyntheticFetchResponse(
@@ -21,6 +30,34 @@ public sealed class CodexOfficialWebViewBridgeTests
             new Uri("https://chatgpt.com/ces/v1/rgstr?secret-is-not-forwarded")));
         Assert.False(statsig["has_updates"]?.Value<bool>());
         Assert.True(statsig["time"]?.Value<long>() > 0);
+    }
+
+    [Fact]
+    public void LocalStatsigBootstrapEnablesTheBundledWebViewTranslations()
+    {
+        var response = Assert.IsType<JObject>(CodexOfficialWebViewBridge.TryBuildSyntheticFetchResponse(
+            new Uri("https://chatgpt.com/wham/statsig/bootstrap")));
+        var payload = JObject.Parse(response["statsigPayload"]!.Value<string>()!);
+
+        Assert.True(payload["has_updates"]?.Value<bool>());
+        Assert.Equal("IDE", payload["layer_configs"]?["72216192"]?["value"]?["locale_source"]?.Value<string>());
+        Assert.True(payload["layer_configs"]?["72216192"]?["value"]?["enable_i18n"]?.Value<bool>());
+        Assert.Empty(Assert.IsType<JObject>(payload["feature_gates"]));
+        Assert.Empty(Assert.IsType<JObject>(payload["dynamic_configs"]));
+    }
+
+    [Fact]
+    public void DirectStatsigInitializationAlsoEnablesTranslations()
+    {
+        var response = Assert.IsType<JObject>(CodexOfficialWebViewBridge.TryBuildSyntheticFetchResponse(
+            new Uri("https://ab.chatgpt.com/v1/initialize?k=local-client")));
+
+        Assert.True(response["has_updates"]?.Value<bool>());
+        Assert.True(response["layer_configs"]?["72216192"]?["value"]?["enable_i18n"]?.Value<bool>());
+
+        var updates = Assert.IsType<JObject>(CodexOfficialWebViewBridge.TryBuildSyntheticFetchResponse(
+            new Uri("https://ab.chatgpt.com/v1/rgstr")));
+        Assert.False(updates["has_updates"]?.Value<bool>());
     }
 
     [Theory]
