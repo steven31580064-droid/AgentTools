@@ -7,7 +7,7 @@ Run Codex inside Visual Studio without leaving the IDE.
 WebView to Visual Studio, and connects conversations to the active solution,
 editor, theme, and user settings.
 
-Current source version: 1.3.10. The latest published release is [v1.3.4](https://github.com/rodrigojager/codex-visual-studio-extension/releases/tag/v1.3.4).
+Current source version: 2.0.0. Published release: [v2.0.0](https://github.com/steven31580064-droid/CodexVsix/releases/tag/v2.0.0).
 
 > [!WARNING]
 > This project is not actively maintained. The 1.3.x updates were exceptional
@@ -121,7 +121,7 @@ The VSIX does not bundle the Codex CLI or an OpenAI account.
 2. Run `codex login` with the ChatGPT account that will use Visual Studio, or
    configure that user's provider in `~/.codex/config.toml`.
 3. Download the VSIX from
-   [GitHub Releases](https://github.com/rodrigojager/codex-visual-studio-extension/releases/latest)
+   [GitHub Releases](https://github.com/steven31580064-droid/CodexVsix/releases/tag/v2.0.0)
    or use the Marketplace package when available.
 4. Run the VSIX installer and follow its instructions for the desired Visual
    Studio instances.

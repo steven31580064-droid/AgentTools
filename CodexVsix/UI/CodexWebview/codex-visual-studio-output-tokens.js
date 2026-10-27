@@ -1,4 +1,5 @@
-// Show visible turn text estimates beside the turn fork action.
+// Show rough estimates of visible text beside each turn's fork action.
+// These counts are not the model's reported token usage.
 (function () {
     'use strict';
 
@@ -21,6 +22,7 @@
     }
 
     function estimateTokens(text) {
+        // Approximate CJK characters as one token and other characters as four per token.
         const value = String(text || '');
         const cjkCount = (value.match(cjkCharacters) || []).length;
         return Math.ceil(cjkCount + (value.length - cjkCount) / 4);
@@ -71,6 +73,7 @@
     }
 
     function findForkControl(turn) {
+        // The bundled WebView may localize the label, so also recognize its fork icon.
         for (const button of turn.querySelectorAll('button[aria-label]')) {
             const label = button.getAttribute('aria-label');
             const knownLabel = label === 'Fork from this point'
@@ -88,6 +91,7 @@
     function updateOutputs() {
         updateScheduled = false;
         const turns = new Map();
+        // Collapsed commands have no output node; these details cover expanded commands only.
         for (const output of document.querySelectorAll(outputSelector)) {
             // Remove metadata left inside a shell result by an earlier injected script.
             output.querySelectorAll('.codex-vs-output-tokens').forEach(summary => summary.remove());
@@ -126,6 +130,7 @@
             const forkControl = findForkControl(turn);
             if (!forkControl) continue;
             let summary = forkControl.nextElementSibling;
+            // Exclude our previous badge so repeated scans do not inflate the estimate.
             const existingText = summary?.classList.contains('codex-vs-output-tokens')
                 ? summary.innerText || '' : '';
             const visibleText = (turn.innerText || '').replace(existingText, '');
@@ -204,6 +209,7 @@
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
 
+    // Observe output changes; periodic scans also catch turns rendered without an output node.
     new MutationObserver(onMutation).observe(document.documentElement, {
         childList: true,
         characterData: true,

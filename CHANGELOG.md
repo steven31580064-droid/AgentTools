@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0 - 2026-10-27
+
+### Atualiza a interface do Codex no Visual Studio
+- Adiciona localização em chinês à interface e sincroniza mudanças de idioma
+  entre as janelas do Codex.
+- Mostra ao lado da ação de bifurcar uma estimativa dos tokens do texto visível
+  em cada turno, identificada como estimativa e não como uso real do modelo.
+- Ajusta a largura da WebView e a altura mínima do campo de entrada no painel
+  acoplado.
+- Sincroniza as versões do projeto, dos assemblies e dos manifestos VSIX em
+  2.0.0.
+
 ## 1.3.10 - 2026-10-26
 
 ### Corrige o histórico de prompts durante a inicialização
