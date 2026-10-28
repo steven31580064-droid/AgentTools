@@ -7,7 +7,7 @@ Run Codex inside Visual Studio without leaving the IDE.
 WebView to Visual Studio, and connects conversations to the active solution,
 editor, theme, and user settings.
 
-Current source version: 2.0.0. Published release: [v2.0.0](https://github.com/steven31580064-droid/CodexVsix/releases/tag/v2.0.0).
+Current source version: 2.0.0. Published release: [v2.0.0](https://github.com/steven31580064-droid/CodexVsix/releases/tag/relase).
 
 > [!WARNING]
 > This project is not actively maintained. The 1.3.x updates were exceptional
