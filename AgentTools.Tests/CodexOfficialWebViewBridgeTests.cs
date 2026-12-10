@@ -46,7 +46,7 @@ public sealed class CodexOfficialWebViewBridgeTests
     }
 
     [Fact]
-    public void UsesCyberVinciNeutralFallbacksForChatGptWebEndpoints()
+    public void UsesWebViewNeutralFallbacksForChatGptWebEndpoints()
     {
         var tasks = Assert.IsType<JObject>(CodexOfficialWebViewBridge.TryBuildSyntheticFetchResponse(
             new Uri("https://chatgpt.com/wham/tasks/list?limit=20")));

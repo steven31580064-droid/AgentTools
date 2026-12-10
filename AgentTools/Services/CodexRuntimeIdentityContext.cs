@@ -1,12 +1,16 @@
 using System;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
 namespace AgentTools.Services;
 
 internal static class CodexRuntimeIdentityContext
 {
-    private const string StartMarker = "[[visual-codex-studio-runtime-metadata:v1]]";
-    private const string EndMarker = "[[/visual-codex-studio-runtime-metadata]]";
+    private const string StartMarker = "[[agenttools-runtime-metadata:v1]]";
+    private const string EndMarker = "[[/agenttools-runtime-metadata]]";
+    private static readonly Regex RuntimeMetadataHeader = new Regex(
+        @"(?m)^\[\[(?<marker>[a-z0-9-]+-runtime-metadata):v[0-9]+\]\]\r?\nThe Visual Studio host reports that the model requested for this turn is ",
+        RegexOptions.CultureInvariant);
 
     public static JToken? EnrichRequest(
         string method,
@@ -92,19 +96,21 @@ internal static class CodexRuntimeIdentityContext
         var result = value ?? string.Empty;
         while (true)
         {
-            var start = result.IndexOf(StartMarker, StringComparison.Ordinal);
-            if (start < 0)
+            var header = RuntimeMetadataHeader.Match(result);
+            if (!header.Success)
             {
                 return result;
             }
 
-            var end = result.IndexOf(EndMarker, start + StartMarker.Length, StringComparison.Ordinal);
+            var start = header.Index;
+            var endMarker = "[[/" + header.Groups["marker"].Value + "]]";
+            var end = result.IndexOf(endMarker, start + header.Length, StringComparison.Ordinal);
             if (end < 0)
             {
                 return result.Substring(0, start);
             }
 
-            result = result.Remove(start, end + EndMarker.Length - start);
+            result = result.Remove(start, end + endMarker.Length - start);
         }
     }
 

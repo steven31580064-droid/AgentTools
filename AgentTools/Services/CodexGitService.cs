@@ -15,7 +15,7 @@ namespace AgentTools.Services;
 
 /// <summary>
 /// Implements the local Git portion of the Codex host protocol.  The response
-/// shapes intentionally match the CyberVinci/Theia bridge consumed by the
+/// shapes intentionally match the Codex WebView bridge consumed by the
 /// official Codex webview.
 /// </summary>
 internal sealed class CodexGitService

@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 namespace AgentTools.Services;
 
 /// <summary>
-/// Implements the GitHub CLI portion of the CyberVinci Codex host contract.
+/// Implements the GitHub CLI portion of the Codex WebView host contract.
 /// The official webview can therefore use its pull-request surfaces unchanged
 /// when <c>gh</c> is installed and authenticated on the developer machine.
 /// </summary>

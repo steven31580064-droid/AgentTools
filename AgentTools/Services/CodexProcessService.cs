@@ -955,7 +955,7 @@ public sealed class CodexProcessService : IDisposable
             "initialize",
             new
             {
-                clientInfo = new { name = "codex-vsix", version = ExtensionInfo.Version },
+                clientInfo = new { name = "agenttools", version = ExtensionInfo.Version },
                 capabilities = new { experimentalApi = true }
             },
             cancellationToken).ConfigureAwait(false);

@@ -25,8 +25,8 @@ Agent_Tools 是适用于 64 位 Visual Studio 2022 和 Visual Studio 2026 的 Co
 
 1. 在终端运行 `codex --version`，确认本机可以调用 Codex CLI。
 2. 运行 `codex login` 登录，或在 `~/.codex/config.toml` 中配置自己的模型提供方。
-3. 安装 Agent_Tools 的 VSIX 文件，然后启动 Visual Studio。 [GitHub 发布页](https://github.com/steven31580064-droid/CodexVsix/releases)
-4. 通过 `视图 → Codex` 打开聊天面板。可在设置中指定 Codex 可执行文件路径，也可配置 Visual Studio 命令 `View.VisualCodexStudio` 的快捷键。
+3. 安装 Agent_Tools 的 VSIX 文件，然后启动 Visual Studio。 [GitHub 发布页](https://github.com/steven31580064-droid/AgentTools/releases)
+4. 通过 `视图 → Codex` 打开聊天面板。可在设置中指定 Codex 可执行文件路径，也可配置 Visual Studio 命令 `View.AgentTools` 的快捷键。
 5. 新建聊天，或从历史记录继续已有会话。需要让 Codex 查看截图、文件或目录时，将它拖入输入框。
 
 ## 本地数据
@@ -40,8 +40,8 @@ Agent_Tools 是适用于 64 位 Visual Studio 2022 和 Visual Studio 2026 的 Co
 使用 Visual Studio 的 Developer PowerShell 运行以下命令。发布用 VSIX 由 Visual Studio 的 MSBuild 生成。
 
 ```powershell
-dotnet restore CodexVs2026Extension.sln --locked-mode
-dotnet test CodexVs2026Extension.sln -c Release --no-restore
+dotnet restore AgentTools.sln --locked-mode
+dotnet test AgentTools.sln -c Release --no-restore
 MSBuild AgentTools\AgentTools.csproj /t:Build /m /p:Configuration=Release /p:BuildVsixPackage=true
 .\scripts\Test-VsixPackage.ps1 -VsixPath .\AgentTools\AgentTools.vsix -ExpectedVersion 1.0.0
 ```

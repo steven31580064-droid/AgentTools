@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$PublisherName = "Agent_Tools",
 
     [string]$InternalName = "agent-tools",
@@ -32,12 +32,11 @@ function Resolve-RepoPath {
 }
 
 if ([string]::IsNullOrWhiteSpace($RepositoryUrl)) {
-    try {
-        $RepositoryUrl = (git remote get-url origin).Trim()
+    $remoteUrl = git remote get-url origin 2>$null
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($remoteUrl)) {
+        throw "请通过 -RepositoryUrl 指定项目仓库地址，或配置 Git origin。"
     }
-    catch {
-        $RepositoryUrl = "https://github.com/steven31580064-droid/CodexVsix"
-    }
+    $RepositoryUrl = $remoteUrl.Trim() -replace '\.git$', ''
 }
 
 $vsixFullPath = Resolve-RepoPath -Path $VsixPath
@@ -70,7 +69,7 @@ if ($IgnoreWarnings.Count -gt 0) {
     $publishManifest.ignoreWarnings = $IgnoreWarnings
 }
 
-$publishManifestPath = Join-Path ([System.IO.Path]::GetTempPath()) "codex-marketplace-publish.json"
+$publishManifestPath = Join-Path ([System.IO.Path]::GetTempPath()) "agenttools-marketplace-publish.json"
 $publishManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $publishManifestPath -Encoding UTF8
 
 $arguments = @(

@@ -19,4 +19,4 @@ Agent_Tools 让你在 Visual Studio 2022 和 Visual Studio 2026 中使用本机 
 
 安装扩展后，通过 `视图 → Codex` 打开聊天面板。如果 Visual Studio 找不到 Codex CLI，可以在扩展设置中指定可执行文件路径。
 
-项目作者为 **OlEven**。Agent_Tools 由社区独立维护，使用当前 Windows 用户的本地 Codex 环境。 [使用说明](https://github.com/steven31580064-droid/CodexVsix#readme) · [版本日志](https://github.com/steven31580064-droid/CodexVsix/blob/main/CHANGELOG.md)
+项目作者为 **OlEven**。Agent_Tools 由社区独立维护，使用当前 Windows 用户的本地 Codex 环境。 [使用说明](https://github.com/steven31580064-droid/AgentTools#readme) · [版本日志](https://github.com/steven31580064-droid/AgentTools/blob/main/CHANGELOG.md)

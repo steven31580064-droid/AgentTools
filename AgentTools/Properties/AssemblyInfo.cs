@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("OlEven")]
 [assembly: AssemblyProduct("Agent_Tools")]
-[assembly: AssemblyCopyright("Copyright © 2026 Rodrigo Jager")]
+[assembly: AssemblyCopyright("Copyright © 2026 OlEven")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 [assembly: ComVisible(false)]

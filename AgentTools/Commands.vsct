@@ -22,8 +22,8 @@
         <Icon guid="guidImages" id="bmpPic1" />
         <Strings>
           <ButtonText>Codex</ButtonText>
-          <CommandName>View.VisualCodexStudio</CommandName>
-          <LocCanonicalName>View.VisualCodexStudio</LocCanonicalName>
+          <CommandName>View.AgentTools</CommandName>
+          <LocCanonicalName>View.AgentTools</LocCanonicalName>
         </Strings>
       </Button>
       <Button guid="guidCodexCommandSet" id="NewCodexAgentCommand" priority="0x0120" type="Button">

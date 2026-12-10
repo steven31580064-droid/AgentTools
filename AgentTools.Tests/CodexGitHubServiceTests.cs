@@ -10,7 +10,7 @@ namespace AgentTools.Tests;
 public sealed class CodexGitHubServiceTests
 {
     [Fact]
-    public async Task ReturnsCyberVinciNeutralShapesWithoutInvokingGhWhenSelectorIsMissing()
+    public async Task ReturnsWebViewNeutralShapesWithoutInvokingGhWhenSelectorIsMissing()
     {
         var service = new CodexGitHubService();
         var values = new JObject();

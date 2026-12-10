@@ -83,7 +83,37 @@ public sealed class CodexRuntimeIdentityContextTests
         var instructions = enrichedSecond["developerInstructions"]?.Value<string>();
         Assert.DoesNotContain("gpt-5.6-sol", instructions);
         Assert.Contains("gpt-5.5-codex", instructions);
-        Assert.Equal(1, CountOccurrences(instructions!, "[[visual-codex-studio-runtime-metadata:v1]]"));
+        Assert.Equal(1, CountOccurrences(instructions!, "[[agenttools-runtime-metadata:v1]]"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EnrichmentMigratesMetadataFromPreviousHostNames(bool includeEndMarker)
+    {
+        var existing = "Keep the project rule.\n\n"
+            + "[[previous-extension-runtime-metadata:v1]]\n"
+            + "The Visual Studio host reports that the model requested for this turn is \"old-model\".";
+        if (includeEndMarker)
+        {
+            existing += "\n[[/previous-extension-runtime-metadata]]\n\nKeep the final rule.";
+        }
+
+        var enriched = Assert.IsType<JObject>(CodexRuntimeIdentityContext.EnrichRequest(
+            "thread/resume",
+            new JObject { ["developerInstructions"] = existing },
+            "current-model",
+            "high"));
+
+        var instructions = enriched["developerInstructions"]!.Value<string>()!;
+        Assert.Contains("Keep the project rule.", instructions);
+        Assert.DoesNotContain("old-model", instructions);
+        Assert.DoesNotContain("previous-extension", instructions);
+        Assert.Equal(1, CountOccurrences(instructions, "[[agenttools-runtime-metadata:v1]]"));
+        if (includeEndMarker)
+        {
+            Assert.Contains("Keep the final rule.", instructions);
+        }
     }
 
     private static int CountOccurrences(string value, string search)

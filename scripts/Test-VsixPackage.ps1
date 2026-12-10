@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [string]$VsixPath,
@@ -12,7 +12,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $resolvedVsix = (Resolve-Path -LiteralPath $VsixPath).Path
-$workDirectory = Join-Path ([IO.Path]::GetTempPath()) ("codex-vsix-verify-" + [Guid]::NewGuid().ToString("N"))
+$workDirectory = Join-Path ([IO.Path]::GetTempPath()) ("agenttools-vsix-verify-" + [Guid]::NewGuid().ToString("N"))
 $zipPath = Join-Path $workDirectory "package.zip"
 $extractPath = Join-Path $workDirectory "package"
 
@@ -116,6 +116,13 @@ try {
     if (-not $identity) {
         throw "The packaged VSIX manifest does not contain Metadata/Identity."
     }
+    if ([string]$identity.Id -ne "Agent_Tools" -or [string]$identity.Publisher -ne "Agent_Tools") {
+        throw "The packaged extension identity and publisher must be Agent_Tools."
+    }
+    $displayName = $manifest.SelectSingleNode("/vsix:PackageManifest/vsix:Metadata/vsix:DisplayName", $namespaceManager)
+    if (-not $displayName -or $displayName.InnerText -ne "Agent_Tools") {
+        throw "The packaged display name must be Agent_Tools."
+    }
 
     $manifestVersion = [string]$identity.Version
     if (-not [string]::IsNullOrWhiteSpace($ExpectedVersion) -and $manifestVersion -ne $ExpectedVersion) {
@@ -123,6 +130,11 @@ try {
     }
 
     $assemblyPath = Join-Path $extractPath "AgentTools.dll"
+    $fileMetadata = [Diagnostics.FileVersionInfo]::GetVersionInfo($assemblyPath)
+    if ($fileMetadata.CompanyName -ne "OlEven" -or $fileMetadata.ProductName -ne "Agent_Tools" -or
+        $fileMetadata.LegalCopyright -ne ("Copyright " + [char]0x00A9 + " 2026 OlEven")) {
+        throw "The packaged assembly author, product, or copyright metadata is outdated."
+    }
     $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($assemblyPath).Version.ToString()
     if (-not [string]::IsNullOrWhiteSpace($ExpectedVersion) -and $assemblyVersion -ne "$ExpectedVersion.0") {
         throw "Packaged assembly version '$assemblyVersion' does not match '$ExpectedVersion.0'."

@@ -1,6 +1,8 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
-    [string] $SourceRoot = 'C:\Users\Rodrigo\Desktop\CyberVinci\Modificacoes\Codex\packages\codex\resources'
+    [Parameter(Mandatory = $true)]
+    [ValidateNotNullOrEmpty()]
+    [string] $SourceRoot
 )
 
 $ErrorActionPreference = 'Stop'

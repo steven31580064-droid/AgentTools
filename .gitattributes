@@ -15,4 +15,4 @@
 *.exe binary
 *.png binary
 *.vsix binary
-CodexVsix/UI/Assets/mermaid.min.js binary
+AgentTools/UI/Assets/mermaid.min.js binary

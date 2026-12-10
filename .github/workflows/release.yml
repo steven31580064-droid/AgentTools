@@ -83,7 +83,7 @@ jobs:
       - name: Restore locked dependencies and audit
         shell: pwsh
         run: |
-          dotnet restore CodexVs2026Extension.sln `
+          dotnet restore AgentTools.sln `
             --locked-mode `
             -p:NuGetAudit=true `
             -p:NuGetAuditMode=all `
@@ -91,7 +91,7 @@ jobs:
 
       - name: Test
         shell: pwsh
-        run: dotnet test CodexVs2026Extension.sln -c Release --no-restore
+        run: dotnet test AgentTools.sln -c Release --no-restore
 
       - name: Build VSIX
         shell: pwsh

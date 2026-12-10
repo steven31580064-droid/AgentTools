@@ -1,4 +1,4 @@
-// VS Code acquireVsCodeApi shim - bridges Codex official webview IPC to CyberVinci host.
+// VS Code acquireVsCodeApi shim - bridges Codex official webview IPC to the AgentTools host.
 (function () {
     'use strict';
 

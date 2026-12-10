@@ -4,9 +4,9 @@
     <Identity Id="Agent_Tools" Version="1.0.0" Language="zh-CN" Publisher="Agent_Tools" />
     <DisplayName>Agent_Tools</DisplayName>
     <Description xml:space="preserve">Agent_Tools 由 OlEven 维护，为 Visual Studio 2022 和 2026 提供 Codex 聊天、代码审查、项目上下文和附件拖放。扩展使用本机的 Codex CLI，由社区独立维护。</Description>
-    <MoreInfo>https://github.com/steven31580064-droid/CodexVsix</MoreInfo>
-    <GettingStartedGuide>https://github.com/steven31580064-droid/CodexVsix#readme</GettingStartedGuide>
-    <ReleaseNotes>https://github.com/steven31580064-droid/CodexVsix/blob/main/CHANGELOG.md</ReleaseNotes>
+    <MoreInfo>https://github.com/steven31580064-droid/AgentTools</MoreInfo>
+    <GettingStartedGuide>https://github.com/steven31580064-droid/AgentTools#readme</GettingStartedGuide>
+    <ReleaseNotes>https://github.com/steven31580064-droid/AgentTools/blob/main/CHANGELOG.md</ReleaseNotes>
     <Icon>Resources\MarketplaceIcon.png</Icon>
     <Tags>codex;openai;ai;assistant;chat;visual studio;tool window</Tags>
   </Metadata>

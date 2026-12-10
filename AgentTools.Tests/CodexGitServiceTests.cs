@@ -11,11 +11,11 @@ namespace AgentTools.Tests;
 public sealed class CodexGitServiceTests
 {
     [Fact]
-    public async Task ReturnsCyberVinciCompatibleOriginAndStableMetadata()
+    public async Task ReturnsWebViewCompatibleOriginAndStableMetadata()
     {
         using var directory = new TemporaryDirectory();
         RunGit(directory.Path, "init");
-        RunGit(directory.Path, "config user.email codex-vsix@example.invalid");
+        RunGit(directory.Path, "config user.email agenttools@example.invalid");
         RunGit(directory.Path, "config user.name AgentTools");
         RunGit(directory.Path, "checkout -b main");
         File.WriteAllText(Path.Combine(directory.Path, "tracked.txt"), "tracked");
@@ -64,11 +64,11 @@ public sealed class CodexGitServiceTests
     }
 
     [Fact]
-    public async Task PreparesCyberVinciCompatibleWorktreeSnapshot()
+    public async Task PreparesWebViewCompatibleWorktreeSnapshot()
     {
         using var directory = new TemporaryDirectory();
         RunGit(directory.Path, "init");
-        RunGit(directory.Path, "config user.email codex-vsix@example.invalid");
+        RunGit(directory.Path, "config user.email agenttools@example.invalid");
         RunGit(directory.Path, "config user.name AgentTools");
         File.WriteAllText(Path.Combine(directory.Path, "tracked.txt"), "tracked");
         RunGit(directory.Path, "add tracked.txt");
@@ -98,7 +98,7 @@ public sealed class CodexGitServiceTests
     }
 
     [Fact]
-    public async Task ImplementsCyberVinciBranchHistoryAndFileInspectionMethods()
+    public async Task ImplementsWebViewBranchHistoryAndFileInspectionMethods()
     {
         using var directory = CreateRepositoryWithFeatureCommit();
         var service = new CodexGitService();
@@ -171,7 +171,7 @@ public sealed class CodexGitServiceTests
     }
 
     [Fact]
-    public async Task ImplementsCyberVinciReviewAndCommitDiffMethods()
+    public async Task ImplementsWebViewReviewAndCommitDiffMethods()
     {
         using var directory = CreateRepositoryWithFeatureCommit();
         File.AppendAllText(Path.Combine(directory.Path, "tracked.txt"), "working line\n");
@@ -229,7 +229,7 @@ public sealed class CodexGitServiceTests
     {
         var directory = new TemporaryDirectory();
         RunGit(directory.Path, "init");
-        RunGit(directory.Path, "config user.email codex-vsix@example.invalid");
+        RunGit(directory.Path, "config user.email agenttools@example.invalid");
         RunGit(directory.Path, "config user.name AgentTools");
         RunGit(directory.Path, "checkout -b main");
         File.WriteAllText(Path.Combine(directory.Path, "tracked.txt"), "initial line\n");
