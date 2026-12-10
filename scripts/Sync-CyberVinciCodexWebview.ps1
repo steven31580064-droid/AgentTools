@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$destinationRoot = Join-Path $repositoryRoot 'CodexVsix\UI\CodexWebview'
+$destinationRoot = Join-Path $repositoryRoot 'AgentTools\UI\CodexWebview'
 $sourceWebview = Join-Path $SourceRoot 'webview'
 $sourceShim = Join-Path $SourceRoot 'codex-acquire-vscode-api-shim.js'
 

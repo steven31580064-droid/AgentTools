@@ -1,10 +1,9 @@
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$PublisherName,
+    [string]$PublisherName = "Agent_Tools",
 
-    [string]$InternalName = "codex-for-visual-studio",
+    [string]$InternalName = "agent-tools",
 
-    [string]$VsixPath = "CodexVsix\CodexVsix.vsix",
+    [string]$VsixPath = "AgentTools\AgentTools.vsix",
 
     [string]$OverviewFile = "marketplace\overview.md",
 
@@ -37,7 +36,7 @@ if ([string]::IsNullOrWhiteSpace($RepositoryUrl)) {
         $RepositoryUrl = (git remote get-url origin).Trim()
     }
     catch {
-        $RepositoryUrl = "https://github.com/rodrigojager/codex-visual-studio-extension"
+        $RepositoryUrl = "https://github.com/steven31580064-droid/CodexVsix"
     }
 }
 

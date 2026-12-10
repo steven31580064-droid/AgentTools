@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Metadata>
+    <Identity Id="Agent_Tools" Version="1.0.0" Language="zh-CN" Publisher="Agent_Tools" />
+    <DisplayName>Agent_Tools</DisplayName>
+    <Description xml:space="preserve">Agent_Tools 由 OlEven 维护，为 Visual Studio 2022 和 2026 提供 Codex 聊天、代码审查、项目上下文和附件拖放。扩展使用本机的 Codex CLI，由社区独立维护。</Description>
+    <MoreInfo>https://github.com/steven31580064-droid/CodexVsix</MoreInfo>
+    <GettingStartedGuide>https://github.com/steven31580064-droid/CodexVsix#readme</GettingStartedGuide>
+    <ReleaseNotes>https://github.com/steven31580064-droid/CodexVsix/blob/main/CHANGELOG.md</ReleaseNotes>
+    <Icon>Resources\MarketplaceIcon.png</Icon>
+    <Tags>codex;openai;ai;assistant;chat;visual studio;tool window</Tags>
+  </Metadata>
+  <Installation>
+    <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,)">
+      <ProductArchitecture>amd64</ProductArchitecture>
+    </InstallationTarget>
+    <InstallationTarget Id="Microsoft.VisualStudio.Pro" Version="[17.0,)">
+      <ProductArchitecture>amd64</ProductArchitecture>
+    </InstallationTarget>
+    <InstallationTarget Id="Microsoft.VisualStudio.Enterprise" Version="[17.0,)">
+      <ProductArchitecture>amd64</ProductArchitecture>
+    </InstallationTarget>
+  </Installation>
+  <Prerequisites>
+    <Prerequisite Id="Microsoft.VisualStudio.Component.CoreEditor" Version="[17.0,)" DisplayName="Visual Studio core editor" />
+  </Prerequisites>
+  <Dependencies>
+    <Dependency Id="Microsoft.Framework.NDP" DisplayName=".NET Framework" Version="[4.7.2,)" />
+  </Dependencies>
+  <Assets>
+    <Asset Type="Microsoft.VisualStudio.VsPackage" d:Source="Project" Path="|%CurrentProject%;PkgdefProjectOutputGroup|" />
+    <Asset Type="Microsoft.VisualStudio.Assembly" d:Source="Project" Path="|%CurrentProject%|" />
+  </Assets>
+</PackageManifest>

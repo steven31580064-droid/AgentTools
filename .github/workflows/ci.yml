@@ -48,7 +48,7 @@ jobs:
       - name: Build VSIX
         shell: pwsh
         run: |
-          msbuild CodexVsix\CodexVsix.csproj `
+          msbuild AgentTools\AgentTools.csproj `
             /t:Rebuild `
             /m `
             /p:Configuration=Release `
@@ -61,11 +61,11 @@ jobs:
           [xml]$props = Get-Content Directory.Build.props -Raw
           $version = $props.Project.PropertyGroup.Version
           .\scripts\Test-VsixPackage.ps1 `
-            -VsixPath CodexVsix\CodexVsix.vsix `
+            -VsixPath AgentTools\AgentTools.vsix `
             -ExpectedVersion $version
 
       - name: Upload VSIX
         uses: actions/upload-artifact@v4
         with:
-          name: Visual-Codex-Studio-${{ github.sha }}
-          path: CodexVsix/CodexVsix.vsix
+          name: Agent_Tools-${{ github.sha }}
+          path: AgentTools/AgentTools.vsix

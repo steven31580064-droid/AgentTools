@@ -66,7 +66,7 @@ jobs:
             throw "A versão solicitada '$requestedVersion' difere da versão commitada '$sourceVersion'. Execute scripts/Set-VsixVersion.ps1, revise e faça commit antes do release."
           }
 
-          [xml]$manifest = Get-Content CodexVsix\source.extension.vsixmanifest -Raw -Encoding UTF8
+          [xml]$manifest = Get-Content AgentTools\source.extension.vsixmanifest -Raw -Encoding UTF8
           $ns = New-Object System.Xml.XmlNamespaceManager($manifest.NameTable)
           $ns.AddNamespace("vsix", "http://schemas.microsoft.com/developer/vsx-schema/2011")
           $identity = $manifest.SelectSingleNode("/vsix:PackageManifest/vsix:Metadata/vsix:Identity", $ns)
@@ -96,8 +96,8 @@ jobs:
       - name: Build VSIX
         shell: pwsh
         run: |
-          Remove-Item -LiteralPath CodexVsix\CodexVsix.vsix -ErrorAction SilentlyContinue
-          msbuild CodexVsix\CodexVsix.csproj `
+          Remove-Item -LiteralPath AgentTools\AgentTools.vsix -ErrorAction SilentlyContinue
+          msbuild AgentTools\AgentTools.csproj `
             /t:Rebuild `
             /m `
             /p:Configuration=Release `
@@ -109,7 +109,7 @@ jobs:
         shell: pwsh
         run: |
           .\scripts\Test-VsixPackage.ps1 `
-            -VsixPath CodexVsix\CodexVsix.vsix `
+            -VsixPath AgentTools\AgentTools.vsix `
             -ExpectedVersion "${{ steps.version.outputs.version }}"
 
       - name: Sign VSIX when signing credentials are configured
@@ -129,10 +129,10 @@ jobs:
               -p $env:VSIX_SIGNING_PFX_PASSWORD `
               -cfp $env:VSIX_SIGNING_CERT_SHA256 `
               -fd SHA256 `
-              -d "Visual Codex Studio VSIX" `
-              -u "https://github.com/rodrigojager/codex-visual-studio-extension" `
+              -d "Agent_Tools VSIX" `
+              -u "https://github.com/${{ github.repository }}" `
               -t "http://timestamp.acs.microsoft.com/" `
-              CodexVsix\CodexVsix.vsix
+              AgentTools\AgentTools.vsix
             if ($LASTEXITCODE -ne 0) {
               throw "Sign CLI encerrou com código $LASTEXITCODE."
             }
@@ -146,7 +146,7 @@ jobs:
         shell: pwsh
         run: |
           .\scripts\Test-VsixPackage.ps1 `
-            -VsixPath CodexVsix\CodexVsix.vsix `
+            -VsixPath AgentTools\AgentTools.vsix `
             -ExpectedVersion "${{ steps.version.outputs.version }}" `
             -RequireSignature
 
@@ -155,14 +155,14 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          $target = Join-Path (Resolve-Path artifacts) ("Visual-Codex-Studio-" + "${{ steps.version.outputs.version }}" + ".vsix")
-          Copy-Item -LiteralPath CodexVsix\CodexVsix.vsix -Destination $target -Force
+          $target = Join-Path (Resolve-Path artifacts) ("Agent_Tools-" + "${{ steps.version.outputs.version }}" + ".vsix")
+          Copy-Item -LiteralPath AgentTools\AgentTools.vsix -Destination $target -Force
           "path=$($target -replace '\\', '/')" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Visual-Codex-Studio-${{ steps.version.outputs.version }}
+          name: Agent_Tools-${{ steps.version.outputs.version }}
           path: ${{ steps.package.outputs.path }}
 
       - name: Publish GitHub release
@@ -170,8 +170,8 @@ jobs:
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: Visual Codex Studio v${{ steps.version.outputs.version }}
+          name: Agent_Tools v${{ steps.version.outputs.version }}
           files: ${{ steps.package.outputs.path }}
-          generate_release_notes: true
+          body_path: CHANGELOG.md
           prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           fail_on_unmatched_files: true

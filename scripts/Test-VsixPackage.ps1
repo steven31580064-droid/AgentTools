@@ -36,8 +36,8 @@ try {
     $requiredFiles = @(
         "[Content_Types].xml",
         "extension.vsixmanifest",
-        "CodexVsix.dll",
-        "CodexVsix.pkgdef",
+        "AgentTools.dll",
+        "AgentTools.pkgdef",
         "Menus.ctmenu",
         "Newtonsoft.Json.dll",
         "Microsoft.Web.WebView2.Core.dll",
@@ -122,16 +122,16 @@ try {
         throw "Packaged manifest version '$manifestVersion' does not match '$ExpectedVersion'."
     }
 
-    $assemblyPath = Join-Path $extractPath "CodexVsix.dll"
+    $assemblyPath = Join-Path $extractPath "AgentTools.dll"
     $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($assemblyPath).Version.ToString()
     if (-not [string]::IsNullOrWhiteSpace($ExpectedVersion) -and $assemblyVersion -ne "$ExpectedVersion.0") {
         throw "Packaged assembly version '$assemblyVersion' does not match '$ExpectedVersion.0'."
     }
 
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($assemblyPath))
-    $resource = $assembly.GetManifestResourceStream("CodexVsix.UI.Assets.mermaid.min.js")
+    $resource = $assembly.GetManifestResourceStream("AgentTools.UI.Assets.mermaid.min.js")
     if (-not $resource) {
-        throw "The embedded Mermaid resource is missing from CodexVsix.dll."
+        throw "The embedded Mermaid resource is missing from AgentTools.dll."
     }
 
     try {

@@ -1,13 +1,13 @@
 # Third-party notices
 
-Visual Codex Studio includes the following third-party component in its distributed VSIX.
+Agent_Tools includes the following third-party components in its distributed VSIX.
 
 ## OpenAI Codex official webview
 
 - Product: OpenAI Codex IDE extension (`OpenAI.chatgpt`)
 - Frozen webview version: `26.5527.31454`
 - Local synchronization source: `CyberVinci/Modificacoes/Codex/packages/codex/resources/webview`
-- Bundled destination: `CodexVsix/UI/CodexWebview/webview`
+- Bundled destination: `AgentTools/UI/CodexWebview/webview`
 - Upstream project: https://github.com/openai/codex
 
 The webview bundle is kept as an unmodified frozen frontend artifact. It is
@@ -29,7 +29,7 @@ routing, persisted state, and theme-variable mapping.
 
 - Project: https://github.com/mermaid-js/mermaid
 - Package: `mermaid@11.15.0`
-- Bundled file: `CodexVsix/UI/Assets/mermaid.min.js`
+- Bundled file: `AgentTools/UI/Assets/mermaid.min.js`
 - Bundled file SHA-256: `70137E77BB273BB2EF972B86E8B0400CCA8BE53CB25BFC45911A186DC98665DE`
 - npm package integrity: `sha512-pTMbcf3rWdtLiYGpmoTjHEpeY8seiy6sR+9nD7LOs8KfUbHE4lOUAprTRqRAcWSQ6MQpdX+YEsxShtGsINtPtw==`
 - License: MIT

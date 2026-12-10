@@ -55,7 +55,7 @@ if (-not $versionNode) {
 $versionNode.InnerText = $Version
 Save-Utf8Xml -Path $propsPath -Xml $props
 
-$sourceManifestPath = Join-Path $repoRoot "CodexVsix\source.extension.vsixmanifest"
+$sourceManifestPath = Join-Path $repoRoot "AgentTools\source.extension.vsixmanifest"
 [xml]$sourceManifest = Get-Content -LiteralPath $sourceManifestPath -Raw -Encoding UTF8
 $vsixNs = New-Object System.Xml.XmlNamespaceManager($sourceManifest.NameTable)
 $vsixNs.AddNamespace("vsix", "http://schemas.microsoft.com/developer/vsx-schema/2011")
@@ -66,7 +66,7 @@ if (-not $sourceIdentity) {
 $sourceIdentity.SetAttribute("Version", $Version)
 Save-Utf8Xml -Path $sourceManifestPath -Xml $sourceManifest
 
-$legacyManifestPath = Join-Path $repoRoot "CodexVsix\extension.vsixmanifest"
+$legacyManifestPath = Join-Path $repoRoot "AgentTools\extension.vsixmanifest"
 [xml]$legacyManifest = Get-Content -LiteralPath $legacyManifestPath -Raw -Encoding UTF8
 $legacyNs = New-Object System.Xml.XmlNamespaceManager($legacyManifest.NameTable)
 $legacyNs.AddNamespace("vsix", "http://schemas.microsoft.com/developer/vsx-schema/2011")
