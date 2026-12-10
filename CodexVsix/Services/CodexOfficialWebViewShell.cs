@@ -96,12 +96,14 @@ internal static class CodexOfficialWebViewShell
         var diagnosticsPath = Path.Combine(resourceRoot, "codex-visual-studio-diagnostics.js");
         var localizationPath = Path.Combine(resourceRoot, "codex-visual-studio-localization.js");
         var outputTokensPath = Path.Combine(resourceRoot, "codex-visual-studio-output-tokens.js");
+        var attachmentDropPath = Path.Combine(resourceRoot, "codex-visual-studio-attachment-drop.js");
         if (!File.Exists(indexPath)
             || !File.Exists(shimPath)
             || !File.Exists(historyGuardPath)
             || !File.Exists(diagnosticsPath)
             || !File.Exists(localizationPath)
-            || !File.Exists(outputTokensPath))
+            || !File.Exists(outputTokensPath)
+            || !File.Exists(attachmentDropPath))
         {
             var missingPath = !File.Exists(indexPath)
                 ? indexPath
@@ -113,7 +115,9 @@ internal static class CodexOfficialWebViewShell
                         ? diagnosticsPath
                         : !File.Exists(localizationPath)
                             ? localizationPath
-                            : outputTokensPath;
+                            : !File.Exists(outputTokensPath)
+                                ? outputTokensPath
+                                : attachmentDropPath;
             throw new FileNotFoundException("The bundled Codex webview is incomplete.", missingPath);
         }
 
@@ -155,6 +159,7 @@ internal static class CodexOfficialWebViewShell
         var diagnostics = File.ReadAllText(diagnosticsPath);
         var localization = File.ReadAllText(localizationPath);
         var outputTokens = File.ReadAllText(outputTokensPath);
+        var attachmentDrop = File.ReadAllText(attachmentDropPath);
         var injection = "<style>" + theme.ToCss() + "</style>\n"
             + DockedViewportStyle + "\n"
             + ComposerHeightStyle + "\n"
@@ -165,6 +170,7 @@ internal static class CodexOfficialWebViewShell
             + "<script>" + diagnostics + "</script>\n"
             + "<script>" + localization + "</script>\n"
             + "<script>" + outputTokens + "</script>\n";
+        injection += "<script>" + attachmentDrop + "</script>\n";
         html = Regex.Replace(
             html,
             "(<script\\b(?=[^>]*\\btype=([\"'])module\\2)[^>]*>)",

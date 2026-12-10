@@ -1650,9 +1650,7 @@ public sealed class CodexToolWindowViewModel : INotifyPropertyChanged, IDisposab
             .Where(path => !string.IsNullOrWhiteSpace(path))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var ownedPaths = imagePaths
-            .Where(path => _ownedTempImagePaths.Contains(path))
-            .ToList();
+        var ownedPaths = _ownedTempImagePaths.ToList();
         return new PendingSubmission(prompt, imagePaths, ownedPaths);
     }
 
@@ -1927,6 +1925,45 @@ public sealed class CodexToolWindowViewModel : INotifyPropertyChanged, IDisposab
             _ownedTempImagePaths.Add(filePath);
             AttachedImages.Add(filePath);
             SelectedImagePath = filePath;
+            UpdateContextEstimate();
+        }
+        catch (Exception ex)
+        {
+            AppendOutput(_localization.ImagePasteErrorPrefix + ex.Message + Environment.NewLine);
+        }
+    }
+
+    public void AddDroppedAttachment(string fileName, byte[] content)
+    {
+        try
+        {
+            if (content is null || content.Length == 0 || content.Length > 50L * 1024L * 1024L)
+            {
+                return;
+            }
+
+            var safeFileName = Path.GetFileName(fileName);
+            if (string.IsNullOrWhiteSpace(safeFileName))
+            {
+                return;
+            }
+
+            var directory = Path.Combine(Path.GetTempPath(), "CodexVsix", "attachments");
+            Directory.CreateDirectory(directory);
+            var filePath = Path.Combine(directory, Guid.NewGuid().ToString("N") + Path.GetExtension(safeFileName));
+            File.WriteAllBytes(filePath, content);
+            _ownedTempImagePaths.Add(filePath);
+
+            if (IsImageFile(filePath))
+            {
+                AttachedImages.Add(filePath);
+                SelectedImagePath = filePath;
+            }
+            else
+            {
+                AppendFileReferenceToPrompt(filePath);
+            }
+
             UpdateContextEstimate();
         }
         catch (Exception ex)

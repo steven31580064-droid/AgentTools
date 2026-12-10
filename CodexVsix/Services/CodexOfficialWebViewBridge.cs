@@ -110,6 +110,10 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
             case "tray-menu-threads-changed":
                 return;
 
+            case "drop-files":
+                HandleDroppedFiles(message);
+                return;
+
             case "query-cache-invalidate":
                 HandleQueryCacheInvalidation(message);
                 return;
@@ -1382,6 +1386,34 @@ internal sealed class CodexOfficialWebViewBridge : IDisposable
         return allowMultiple
             ? new JObject { ["files"] = new JArray(files) }
             : new JObject { ["file"] = files.FirstOrDefault() };
+    }
+
+    private void HandleDroppedFiles(JObject message)
+    {
+        if (message["files"] is not JArray files)
+        {
+            return;
+        }
+
+        foreach (var file in files.OfType<JObject>())
+        {
+            var name = file["name"]?.Value<string>();
+            var data = file["data"]?.Value<string>();
+            if (name is null || string.IsNullOrWhiteSpace(name)
+                || data is null || string.IsNullOrWhiteSpace(data)
+                || data.Length > 70 * 1024 * 1024)
+            {
+                continue;
+            }
+
+            try
+            {
+                _viewModel.AddDroppedAttachment(name, Convert.FromBase64String(data));
+            }
+            catch (FormatException)
+            {
+            }
+        }
     }
 
     private async Task<JObject> BuildWorkspaceRootsAsync()

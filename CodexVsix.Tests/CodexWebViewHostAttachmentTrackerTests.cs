@@ -19,7 +19,7 @@ public sealed class CodexWebViewHostAttachmentTrackerTests
     }
 
     [Fact]
-    public void RootOrNativeHostChangeRecreatesOnlyTheWindowedControl()
+    public void RootOrNativeHostChangeRecreatesWindowedControl()
     {
         var rootTracker = new CodexWebViewHostAttachmentTracker();
         rootTracker.Observe(new IntPtr(10), new IntPtr(20), CodexOfficialWebViewHostingMode.Windowed);
@@ -29,19 +29,25 @@ public sealed class CodexWebViewHostAttachmentTrackerTests
         nativeTracker.Observe(new IntPtr(10), new IntPtr(20), CodexOfficialWebViewHostingMode.Windowed);
         var changedNative = nativeTracker.Observe(new IntPtr(10), new IntPtr(21), CodexOfficialWebViewHostingMode.Windowed);
 
-        Assert.Equal(CodexWebViewHostAttachmentAction.RecreateWindowedControl, changedRoot.Action);
-        Assert.Equal(CodexWebViewHostAttachmentAction.RecreateWindowedControl, changedNative.Action);
+        Assert.Equal(CodexWebViewHostAttachmentAction.RecreateControl, changedRoot.Action);
+        Assert.Equal(CodexWebViewHostAttachmentAction.RecreateControl, changedNative.Action);
     }
 
-    [Fact]
-    public void CompositionControlDoesNotNeedNativeRecreationAcrossRootWindows()
+    [Theory]
+    [InlineData(10, false)]
+    [InlineData(11, true)]
+    public void CompositionControlRecreatesOnlyWhenReattachedToADifferentRoot(int newRoot, bool shouldRecreate)
     {
         var tracker = new CodexWebViewHostAttachmentTracker();
         tracker.Observe(new IntPtr(10), IntPtr.Zero, CodexOfficialWebViewHostingMode.Composition);
 
-        var changed = tracker.Observe(new IntPtr(11), IntPtr.Zero, CodexOfficialWebViewHostingMode.Composition);
+        var detached = tracker.Observe(IntPtr.Zero, IntPtr.Zero, CodexOfficialWebViewHostingMode.Composition);
+        var changed = tracker.Observe(new IntPtr(newRoot), IntPtr.Zero, CodexOfficialWebViewHostingMode.Composition);
 
-        Assert.Equal(CodexWebViewHostAttachmentAction.Reuse, changed.Action);
+        Assert.Equal(CodexWebViewHostAttachmentAction.MissingHost, detached.Action);
+        Assert.Equal(
+            shouldRecreate ? CodexWebViewHostAttachmentAction.RecreateControl : CodexWebViewHostAttachmentAction.Reuse,
+            changed.Action);
     }
 
     [Fact]

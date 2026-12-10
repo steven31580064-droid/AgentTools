@@ -177,7 +177,7 @@ public sealed class CodexToolWindowXamlTests
             "UI",
             "CodexOfficialWebViewHost.cs"));
 
-        Assert.Contains("CodexWebViewHostAttachmentAction.RecreateWindowedControl", hostSource);
+        Assert.Contains("CodexWebViewHostAttachmentAction.RecreateControl", hostSource);
         Assert.Contains("RecreateWebViewForHostChange(rootWindow);", hostSource);
         Assert.Contains("PresentationSource.AddSourceChangedHandler(this, OnPresentationSourceChanged);", hostSource);
         Assert.Contains(

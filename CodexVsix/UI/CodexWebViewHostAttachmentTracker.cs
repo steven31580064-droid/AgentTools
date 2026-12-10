@@ -7,7 +7,7 @@ internal enum CodexWebViewHostAttachmentAction
     MissingHost,
     FirstAttachment,
     Reuse,
-    RecreateWindowedControl
+    RecreateControl
 }
 
 internal sealed class CodexWebViewHostAttachmentObservation
@@ -79,9 +79,9 @@ internal sealed class CodexWebViewHostAttachmentTracker
             && previousNativeHost != nativeHostWindow;
         _rootWindow = rootWindow;
         _nativeHostWindow = nativeHostWindow;
-        var action = hostingMode == CodexOfficialWebViewHostingMode.Windowed
-            && (rootChanged || nativeHostChanged)
-                ? CodexWebViewHostAttachmentAction.RecreateWindowedControl
+        var action = rootChanged
+            || (hostingMode == CodexOfficialWebViewHostingMode.Windowed && nativeHostChanged)
+                ? CodexWebViewHostAttachmentAction.RecreateControl
                 : CodexWebViewHostAttachmentAction.Reuse;
         return new CodexWebViewHostAttachmentObservation(
             action,

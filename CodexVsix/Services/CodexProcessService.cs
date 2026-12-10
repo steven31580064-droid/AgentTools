@@ -1128,9 +1128,8 @@ public sealed class CodexProcessService : IDisposable
     {
         try
         {
-            while (!process.StandardOutput.EndOfStream)
+            while (await process.StandardOutput.ReadLineAsync().ConfigureAwait(false) is { } line)
             {
-                var line = await process.StandardOutput.ReadLineAsync().ConfigureAwait(false);
                 if (string.IsNullOrWhiteSpace(line))
                 {
                     continue;
@@ -1165,34 +1164,30 @@ public sealed class CodexProcessService : IDisposable
     {
         try
         {
-            while (!process.StandardError.EndOfStream)
+            while (await process.StandardError.ReadLineAsync().ConfigureAwait(false) is { } line)
             {
-                var line = await process.StandardError.ReadLineAsync().ConfigureAwait(false);
-                if (line is not null)
-                {
-                    _diagnostics.Write(
-                        "appserver.stderr",
-                        new JObject
-                        {
-                            ["generation"] = generation,
-                            ["message"] = line
-                        });
-                    lock (_syncRoot)
+                _diagnostics.Write(
+                    "appserver.stderr",
+                    new JObject
                     {
-                        if (ReferenceEquals(_serverProcess, process) && _serverGeneration == generation)
+                        ["generation"] = generation,
+                        ["message"] = line
+                    });
+                lock (_syncRoot)
+                {
+                    if (ReferenceEquals(_serverProcess, process) && _serverGeneration == generation)
+                    {
+                        _lastServerError = string.IsNullOrWhiteSpace(_lastServerError)
+                            ? line
+                            : _lastServerError + Environment.NewLine + line;
+                        if (_lastServerError.Length > 8000)
                         {
-                            _lastServerError = string.IsNullOrWhiteSpace(_lastServerError)
-                                ? line
-                                : _lastServerError + Environment.NewLine + line;
-                            if (_lastServerError.Length > 8000)
-                            {
-                                _lastServerError = _lastServerError.Substring(_lastServerError.Length - 8000);
-                            }
+                            _lastServerError = _lastServerError.Substring(_lastServerError.Length - 8000);
                         }
                     }
-
-                    PublishError(line + Environment.NewLine);
                 }
+
+                PublishError(line + Environment.NewLine);
             }
         }
         catch (Exception ex)
@@ -5198,12 +5193,11 @@ public sealed class CodexProcessService : IDisposable
 
     private static string BuildServerConfigKey(CodexExtensionSettings settings)
     {
-        var resolvedExecutablePath = CodexExecutableResolver.ResolveExecutableLocation(settings.CodexExecutablePath, settings.EnvironmentVariables);
+        // Resolve the executable in StartServerProcess. Resolving it for every
+        // RPC can scan PATH or launch PowerShell while the server is already running.
         return string.Join("\n", new[]
         {
-            string.IsNullOrWhiteSpace(resolvedExecutablePath)
-                ? CodexExecutableResolver.NormalizeConfiguredExecutablePath(settings.CodexExecutablePath)
-                : resolvedExecutablePath,
+            CodexExecutableResolver.NormalizeConfiguredExecutablePath(settings.CodexExecutablePath),
             settings.Profile ?? string.Empty,
             string.Join("\n", CodexAppServerCommandLine.BuildConfigOverrides(settings)),
             settings.AdditionalArguments ?? string.Empty,

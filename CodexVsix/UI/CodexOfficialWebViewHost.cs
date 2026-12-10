@@ -263,10 +263,18 @@ internal sealed class CodexOfficialWebViewHost : Grid, IDisposable
                 CurrentAttempt.HostingMode);
         }
 
-        if (observation.Action == CodexWebViewHostAttachmentAction.RecreateWindowedControl
+        if (observation.Action == CodexWebViewHostAttachmentAction.RecreateControl
             && _initialized)
         {
-            RecreateWebViewForHostChange(rootWindow);
+            try
+            {
+                RecreateWebViewForHostChange(rootWindow);
+            }
+            catch (Exception ex)
+            {
+                ShowFailure("host-recreation", ex);
+                return;
+            }
         }
 
         await InitializeAsync();

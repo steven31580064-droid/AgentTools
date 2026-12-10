@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel.Design;
 using System.Threading.Tasks;
 using CodexVsix.Services;
+using CodexVsix.UI;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 
@@ -41,6 +42,10 @@ internal sealed class ShowCodexToolWindowCommand
             }
 
             frame.Show();
+            if (!CodexOfficialWebViewHostRegistry.TryFocusComposer())
+            {
+                CodexViewModelHost.GetOrCreate().RequestComposerFocus();
+            }
         }
         catch (Exception ex)
         {

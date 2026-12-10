@@ -4,10 +4,16 @@
     'use strict';
 
     const outputSelector = '[class~="group/output"]';
+    const turnSelector = '[data-turn-key]';
+    const summarySelector = '.codex-vs-output-tokens';
+    const updateIntervalMs = 150;
     const forkIconPath = 'M15.8 11.535';
     const cjkCharacters = /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g;
     const states = new WeakMap();
+    const summaries = new WeakMap();
+    const pendingTurns = new Set();
     let updateScheduled = false;
+    let lastUpdateAt = -Infinity;
 
     function readCommandAndOutput(output) {
         const scroller = output.firstElementChild;
@@ -45,9 +51,9 @@
         return !!footer && (footer.textContent || '').trim().length > 0;
     }
 
-    function findReportedDuration(output) {
+    function findReportedDuration(output, turn) {
         let node = findShellBody(output);
-        for (let depth = 0; node && depth < 8; depth += 1, node = node.parentElement) {
+        for (let depth = 0; node && node !== turn && depth < 8; depth += 1, node = node.parentElement) {
             const candidates = node.querySelectorAll('[class*="text-token-conversation-summary"]');
             for (const candidate of candidates) {
                 const text = (candidate.textContent || '').trim();
@@ -88,21 +94,13 @@
         return null;
     }
 
-    function updateOutputs() {
-        updateScheduled = false;
-        const turns = new Map();
+    function readCommandTotals(turn) {
+        const totals = { input: 0, output: 0, duration: 0, durationKnown: true, complete: true };
+        let hasOutput = false;
         // Collapsed commands have no output node; these details cover expanded commands only.
-        for (const output of document.querySelectorAll(outputSelector)) {
-            // Remove metadata left inside a shell result by an earlier injected script.
-            output.querySelectorAll('.codex-vs-output-tokens').forEach(summary => summary.remove());
+        for (const output of turn.querySelectorAll(outputSelector)) {
             if (!output.querySelector('button[class*="group-hover/output"]')) continue;
-            const turn = output.closest('[data-turn-key]');
-            if (!turn) continue;
-            let totals = turns.get(turn);
-            if (!totals) {
-                totals = { input: 0, output: 0, duration: 0, durationKnown: true, complete: true };
-                turns.set(turn, totals);
-            }
+            hasOutput = true;
             const complete = isCommandComplete(output);
             let state = states.get(output);
             if (!state) {
@@ -116,7 +114,7 @@
             const values = readCommandAndOutput(output);
             totals.input += estimateTokens(values.command);
             totals.output += isEmptyOutput(values.output) ? 0 : estimateTokens(values.output);
-            const reportedDuration = durationInMilliseconds(findReportedDuration(output));
+            const reportedDuration = durationInMilliseconds(findReportedDuration(output, turn));
             if (reportedDuration !== null) state.durationMs = reportedDuration;
             else if (state.durationMs === undefined && state.startedAt !== null) {
                 state.durationMs = performance.now() - state.startedAt;
@@ -124,26 +122,30 @@
             if (state.durationMs === undefined) totals.durationKnown = false;
             else totals.duration += state.durationMs;
         }
+        return hasOutput ? totals : null;
+    }
 
-        const activeSummaries = new Set();
-        for (const turn of document.querySelectorAll('[data-turn-key]')) {
+    function updateOutputs() {
+        updateScheduled = false;
+        lastUpdateAt = performance.now();
+        const updates = [];
+        const chinese = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+        for (const turn of pendingTurns) {
+            if (!turn.isConnected || !turn.matches(turnSelector)) continue;
+            const totals = readCommandTotals(turn);
             const forkControl = findForkControl(turn);
-            if (!forkControl) continue;
-            let summary = forkControl.nextElementSibling;
+            const summary = summaries.get(turn);
+            if (!forkControl) {
+                if (summary) updates.push(() => summary.remove());
+                continue;
+            }
             // Exclude our previous badge so repeated scans do not inflate the estimate.
-            const existingText = summary?.classList.contains('codex-vs-output-tokens')
+            const existingText = summary && turn.contains(summary)
                 ? summary.innerText || '' : '';
             const visibleText = (turn.innerText || '').replace(existingText, '');
             const visibleTokens = estimateTokens(visibleText);
-            const totals = turns.get(turn);
-            if (!summary?.classList.contains('codex-vs-output-tokens')) {
-                summary = document.createElement('span');
-                summary.className = 'codex-vs-output-tokens';
-                forkControl.after(summary);
-            }
             const duration = totals?.complete && totals.durationKnown
                 ? formatElapsed(totals.duration) : null;
-            const chinese = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
             const text = (chinese ? '\u53ef\u89c1\u6587\u672c\u2248' : 'Visible text \u2248')
                 + visibleTokens.toLocaleString() + ' tokens'
                 + (duration ? ' \u00b7 ' + duration : '');
@@ -156,35 +158,59 @@
                         + (chinese ? ' \u00b7 \u8f93\u51fa\u2248' : ' \u00b7 output \u2248')
                         + totals.output.toLocaleString() + ' tokens'
                     : '');
-            if (summary.textContent !== text) summary.textContent = text;
-            summary.title = details;
-            activeSummaries.add(summary);
+            updates.push(() => {
+                let badge = summary;
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'codex-vs-output-tokens';
+                    summaries.set(turn, badge);
+                }
+                if (forkControl.nextElementSibling !== badge) forkControl.after(badge);
+                if (badge.textContent !== text) badge.textContent = text;
+                if (badge.title !== details) badge.title = details;
+            });
         }
-        for (const summary of document.querySelectorAll('.codex-vs-output-tokens')) {
-            if (!activeSummaries.has(summary)) summary.remove();
-        }
+        pendingTurns.clear();
+        // Read all affected turns before writing their badges so reads share a layout pass.
+        for (const update of updates) update();
     }
 
     function scheduleUpdate() {
-        if (updateScheduled) return;
+        if (updateScheduled || pendingTurns.size === 0) return;
         updateScheduled = true;
-        requestAnimationFrame(updateOutputs);
+        const delay = updateIntervalMs - (performance.now() - lastUpdateAt);
+        if (delay > 0) window.setTimeout(() => requestAnimationFrame(updateOutputs), delay);
+        else requestAnimationFrame(updateOutputs);
+    }
+
+    function collectTurns(root) {
+        if (root.matches(turnSelector)) pendingTurns.add(root);
+        for (const turn of root.querySelectorAll(turnSelector)) pendingTurns.add(turn);
     }
 
     function onMutation(records) {
         for (const record of records) {
             const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
-            if (target && target.closest(outputSelector)) {
-                scheduleUpdate();
-                return;
+            if (!target || target.closest(summarySelector)) continue;
+            if (record.attributeName === 'lang' && target === document.documentElement) {
+                collectTurns(target);
+                continue;
+            }
+
+            const turn = target.closest(turnSelector);
+            if (turn) {
+                // Ignore insertion, movement or removal of the badge itself.
+                const nodes = record.addedNodes.length ? record.addedNodes : record.removedNodes;
+                if (record.addedNodes.length + record.removedNodes.length === 1
+                    && nodes[0].nodeType === 1 && nodes[0].matches(summarySelector)) continue;
+                pendingTurns.add(turn);
+                continue;
             }
             for (const node of record.addedNodes) {
-                if (node.nodeType === 1 && (node.matches(outputSelector) || node.querySelector(outputSelector))) {
-                    scheduleUpdate();
-                    return;
-                }
+                if (node.nodeType === 1) collectTurns(node);
             }
         }
+        scheduleUpdate();
     }
 
     const style = document.createElement('style');
@@ -209,12 +235,13 @@
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
 
-    // Observe output changes; periodic scans also catch turns rendered without an output node.
     new MutationObserver(onMutation).observe(document.documentElement, {
         childList: true,
         characterData: true,
+        attributes: true,
+        attributeFilter: ['lang', 'data-turn-key', 'aria-label'],
         subtree: true
     });
-    window.setInterval(scheduleUpdate, 500);
+    collectTurns(document.documentElement);
     scheduleUpdate();
 })();

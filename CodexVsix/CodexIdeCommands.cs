@@ -19,7 +19,6 @@ internal sealed class CodexIdeCommands
     private CodexIdeCommands(AsyncPackage package, OleMenuCommandService commandService)
     {
         _package = package;
-        AddCommand(commandService, PackageIds.OpenSidebarCommand, ExecuteOpenSidebarAsync);
         AddCommand(commandService, PackageIds.NewCodexAgentCommand, ExecuteNewAgentAsync);
         AddCommand(commandService, PackageIds.AddSelectionToThreadCommand, ExecuteAddSelectionAsync);
         AddCommand(commandService, PackageIds.AddFileToThreadCommand, ExecuteAddFileAsync);
@@ -44,16 +43,6 @@ internal sealed class CodexIdeCommands
             (_, _) => executeAsync().FileAndForget("CodexVsix/IdeCommand"),
             new CommandID(new Guid(GuidList.CommandSetString), commandId));
         commandService.AddCommand(menuCommand);
-    }
-
-    private async Task ExecuteOpenSidebarAsync()
-    {
-        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(_package.DisposalToken);
-        var viewModel = await ShowCodexAsync();
-        if (!CodexOfficialWebViewHostRegistry.TryFocusComposer())
-        {
-            viewModel.RequestComposerFocus();
-        }
     }
 
     private async Task ExecuteNewAgentAsync()

@@ -18,6 +18,7 @@ public sealed class CodexOfficialWebViewShellTests
         Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-visual-studio-history-guard.js")));
         Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-visual-studio-diagnostics.js")));
         Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-visual-studio-output-tokens.js")));
+        Assert.True(File.Exists(Path.Combine(resourceRoot, "codex-visual-studio-attachment-drop.js")));
         var theme = CodexVisualStudioTheme.Create(
             "test-dark",
             "dark",
@@ -57,12 +58,14 @@ public sealed class CodexOfficialWebViewShellTests
         Assert.Contains("diagnostic-settings-request", html);
         Assert.Contains("codex-vs-diagnostics-setting", html);
         Assert.Contains("codex-vs-output-tokens", html);
-        Assert.Contains("output.closest('[data-turn-key]')", html);
-        Assert.Contains("forkControl.after(summary)", html);
-        Assert.DoesNotContain("output.appendChild(summary)", html);
+        Assert.Contains("type: 'drop-files'", html);
+        Assert.Contains("event.dataTransfer.files", html);
+        Assert.Contains("turn.querySelectorAll(outputSelector)", html);
+        Assert.Contains("forkControl.after(badge)", html);
+        Assert.DoesNotContain("document.querySelectorAll(outputSelector)", html);
         Assert.Contains("totals.input.toLocaleString()", html);
         Assert.Contains("totals.output.toLocaleString()", html);
-        Assert.Contains("document.querySelectorAll('[data-turn-key]')", html);
+        Assert.DoesNotContain("window.setInterval(scheduleUpdate, 500)", html);
         Assert.Contains("visibleTokens.toLocaleString()", html);
         Assert.Contains("formatElapsed(totals.duration)", html);
         Assert.Contains("overflow-x: hidden", html);
